@@ -1,7 +1,7 @@
 // Sinapsis: funciona sin conexión.
 // La página siempre intenta bajarse la versión nueva y, si no hay internet, usa la guardada.
-const CACHE = "sinapsis-v9";
-const BASE = ["./", "index.html", "manifest.json", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
+const CACHE = "sinapsis-v10";
+const BASE = ["./", "index.html", "manifest.json", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "supabase.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));

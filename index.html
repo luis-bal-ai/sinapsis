@@ -841,13 +841,17 @@ function resolverConflicto(usarCuenta){
   cerrar(); toast(usarCuenta ? "Listo, ya tienes tus cosas" : "Subido a tu cuenta");
 }
 
-function cargarSupabase(){
-  if (window.supabase) return Promise.resolve();
+// La librería de la cuenta va dentro de la app (supabase.js); el CDN solo queda de reserva.
+function cargarScript(src){
   return new Promise((ok, ko) => {
     const sc = document.createElement("script");
-    sc.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js";
-    sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
+    sc.src = src; sc.onload = () => window.supabase ? ok() : ko(); sc.onerror = ko; document.head.appendChild(sc);
   });
+}
+function cargarSupabase(){
+  if (window.supabase) return Promise.resolve();
+  return cargarScript("supabase.js")
+    .catch(() => cargarScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"));
 }
 async function conectar(){
   if (!CUENTA_ACTIVA) return;
@@ -908,6 +912,7 @@ function formNuevaClave(){
     <div class="actions"><button class="btn primary">Guardar</button></div></form>`);
 }
 async function entrar(email, clave, crear){
+  if (!sb) { await conectar(); }
   if (!sb) { toast("No se puede conectar", "Revisa la conexión e inténtalo otra vez."); return; }
   const r = crear ? await sb.auth.signUp({ email, password: clave, options: { emailRedirectTo: location.origin + location.pathname } })
                   : await sb.auth.signInWithPassword({ email, password: clave });

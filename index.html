@@ -649,7 +649,10 @@ const MENSAJES_LUIS = [
 ];
 /* ========================================= */
 
-const COLORES = ["#EE3F7E","#8B7CF6","#3BA4E8","#17A57E","#F59E42","#E35D5B","#8DBF2E","#6E6A86"];
+const COLORES = ["#EE3F7E","#8B7CF6","#3BA4E8","#17A57E","#F59E42","#E35D5B","#8DBF2E","#6E6A86","#F2C230"];
+const AMARILLO = COLORES[8];
+// Texto legible encima de un color (oscuro sobre colores claros como el amarillo)
+const tinta = c => { const h = String(c).replace("#",""); if (h.length!==6) return "#fff"; const [r,g,b] = [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)); return (0.299*r+0.587*g+0.114*b) > 170 ? "#3A2E05" : "#fff"; };
 // Paleta anterior → nueva (para que lo que ya estaba guardado cambie de estilo)
 const COLORES_ANTES = {"#E2553F":"#E35D5B","#3E7CE0":"#3BA4E8","#14806F":"#17A57E","#9B5DE5":"#8B7CF6","#E0892A":"#F59E42","#D6487E":"#EE3F7E","#4A9E3B":"#8DBF2E","#5C6B8A":"#6E6A86"};
 // Frase del día: una distinta cada día del año
@@ -730,18 +733,20 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 
 /* ---------- Datos iniciales: asignaturas de Claudia ---------- */
 const ASIGNATURAS = [
-  ["Psicología del Desarrollo", COLORES[0]],
+  ["Psicología del Desarrollo", COLORES[1]],
   ["Psicología Social", COLORES[3]],
-  ["Historia de la Psicología", COLORES[4]],
-  ["Anatomía del Sistema Nervioso", COLORES[1]],
+  ["Historia de la Psicología", AMARILLO],
+  ["Anatomía del Sistema Nervioso", COLORES[0]],
   ["Sensación, Percepción y Atención", COLORES[2]]
 ];
+// Colores de las carpetas de Claudia (se aplica una vez a lo ya guardado)
+const COLORES_CARPETAS = [["anatom",COLORES[0]],["desarrollo",COLORES[1]],["sensaci",COLORES[2]],["social",COLORES[3]],["historia",AMARILLO]];
 function tiposBase(){ return [
   {id:"x1", nombre:"Pilates", color:COLORES[5], min:50},
   {id:"x2", nombre:"Gimnasio", color:COLORES[1], min:60},
   {id:"x3", nombre:"Meditación", color:COLORES[3], min:10}
 ]; }
-const inicial = () => ({v:1, ejemplo:false, paleta2:true, asignaturas:ASIGNATURAS.map(([nombre,color])=>({id:uid(), nombre, color})), trabajos:[], examenes:[], habitos:[], marcas:{}, log:[], eventos:[], agenda:[], diaCfg:{despertar:"08:00", dormir:"23:30"}, ejercicio:{tipos:tiposBase(), registros:[]}, tarjetas:[], estudio:{sesiones:[], activo:null}, animo:{}, vistos:[], updatedAt:Date.now()});
+const inicial = () => ({v:1, ejemplo:false, paleta2:true, carpetas:true, asignaturas:ASIGNATURAS.map(([nombre,color])=>({id:uid(), nombre, color})), trabajos:[], examenes:[], habitos:[], marcas:{}, log:[], eventos:[], agenda:[], diaCfg:{despertar:"08:00", dormir:"23:30"}, ejercicio:{tipos:tiposBase(), registros:[]}, tarjetas:[], estudio:{sesiones:[], activo:null}, animo:{}, vistos:[], updatedAt:Date.now()});
 // Completa estados guardados con versiones anteriores de la app.
 function completar(st){
   if (!st || st.ejemplo) return inicial();
@@ -758,6 +763,11 @@ function completar(st){
     const mapa = c => COLORES_ANTES[c] || c;
     [st.asignaturas, st.habitos, st.eventos, st.ejercicio.tipos].forEach(arr => arr.forEach(x => x.color = mapa(x.color)));
     st.paleta2 = true;
+  }
+  if (!st.carpetas){
+    const norm = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+    (st.asignaturas||[]).forEach(a => { const m = COLORES_CARPETAS.find(([k])=>norm(a.nombre).includes(k)); if (m) a.color = m[1]; });
+    st.carpetas = true;
   }
   return st;
 }
@@ -1866,7 +1876,7 @@ function vistaCal(){
     const ejColores = [...new Set(x.ejer.map(r=>tipoEj(r.tipo).color))].slice(0,4);
     celdas += `<button class="day ${fuera?"out":""} ${ds===hoyS?"today":""} ${ds===ui.dia?"sel":""}" data-a="dia" data-d="${ds}" aria-label="${fmtDiaLargo(ds)}${x.cosas.length?`, ${x.cosas.length} cosas`:""}">
       <span class="dn">${d.getDate()}</span>
-      ${vis.map(c=>`<span class="lbl ${c.k==="exam"?"exam":""}" style="background:${c.color};${c.o.hecho?"opacity:.45":""}">${c.k==="exam"?"Ex. ":""}${esc(c.t)}</span>`).join("")}
+      ${vis.map(c=>`<span class="lbl ${c.k==="exam"?"exam":""}" style="background:${c.color};color:${tinta(c.color)};${c.o.hecho?"opacity:.45":""}">${c.k==="exam"?"Ex. ":""}${esc(c.t)}</span>`).join("")}
       ${x.cosas.length>3?`<span class="more">+${x.cosas.length-3}</span>`:""}
       ${(()=>{ const ts = tareasDe(ds); return ts.length?`<span class="more">${ts.filter(o=>o.ok).length}/${ts.length} ✓</span>`:""; })()}
       ${ejColores.length?`<span class="ex">${ejColores.map(c=>`<i style="background:${c}"></i>`).join("")}</span>`:""}</button>`;

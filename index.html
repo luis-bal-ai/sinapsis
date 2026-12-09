@@ -772,10 +772,14 @@ function completar(st){
   return st;
 }
 
-/* ---------- Guardado: en la cuenta (si hay sesión) y siempre también en este dispositivo ---------- */
+/* ---------- Guardado: en la cuenta (si hay sesión) y siempre también en este dispositivo ----------
+   Regla de oro: nunca se tira ninguna versión. Si una versión va a sustituir a otra distinta que
+   no viene de ella, la que se iba a perder se guarda antes como copia en este dispositivo. */
 const LS_KEY = "sinapsis-estado-v1", LS_VINC = "sinapsis-cuenta-vinculada";
-let state, modo = "local", ultimaEscritura = 0, timerGuardar = null;
-let sb = null, cuenta = null, canal = null, primeraBajada = true;
+let state, modo = "local", timerGuardar = null;
+let sb = null, cuenta = null, canal = null;
+// Lo último que sabemos que hay en la nube. Nunca se sube nada sin haberlo mirado antes.
+let nube = null, nubeLeida = false, subiendo = false, bajando = false, repetirBajada = false;
 const CUENTA_ACTIVA = !!(SUPABASE_URL && SUPABASE_KEY);
 try {
   const raw = localStorage.getItem(LS_KEY);
@@ -788,67 +792,233 @@ try { ui.tab = localStorage.getItem("sinapsis-tab") || "hoy"; ui.calVista = loca
 
 function guardarLocal(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch {} }
 function tieneDatos(st){ return !!((st.agenda||[]).length || st.trabajos.length || st.examenes.length || st.habitos.length || st.eventos.length || st.tarjetas.length || st.log.length || st.ejercicio.registros.length); }
+const clonar = o => JSON.parse(JSON.stringify(o));
+// Cada cambio recibe un número de versión nuevo y recuerda de qué versiones viene.
+function marcarCambio(){
+  if (state.rev) state.hist = [state.rev, ...(state.hist||[])].slice(0, 300);
+  state.rev = uid() + uid();
+  state.updatedAt = Math.max(Date.now(), (state.updatedAt||0) + 1);
+}
+// Contenido de una versión, sin los datos de control, en un orden fijo (para comparar).
+function huella(st){
+  const orden = v => Array.isArray(v) ? v.map(orden) : (v && typeof v === "object") ? Object.keys(v).sort().reduce((o,k)=>{ o[k] = orden(v[k]); return o; }, {}) : v;
+  try { const c = {...st}; delete c.updatedAt; delete c.rev; delete c.hist; return JSON.stringify(orden(c)); } catch { return Math.random() + ""; }
+}
+const fmtCuando = ms => ms ? new Intl.DateTimeFormat("es-ES",{weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}).format(new Date(ms)) : "sin fecha";
+const resumen = st => { try { return `${st.trabajos.length} trabajos · ${st.examenes.length} exámenes · ${(st.agenda||[]).length} tareas · ${st.habitos.length} hábitos`; } catch { return ""; } };
 
-function programarGuardado(){
+/* ---------- Copias automáticas (en este dispositivo, aparte de los datos) ---------- */
+const COPIAS_MAX = {copias:100, diarias:30};
+let dbCopias = null, ultimaHuellaCopia = "";
+function abrirCopias(){
+  if (dbCopias) return dbCopias;
+  dbCopias = new Promise((ok, ko) => {
+    try {
+      const r = indexedDB.open("sinapsis-copias", 1);
+      r.onupgradeneeded = () => { const db = r.result;
+        if (!db.objectStoreNames.contains("copias")) db.createObjectStore("copias", { keyPath:"id", autoIncrement:true });
+        if (!db.objectStoreNames.contains("diarias")) db.createObjectStore("diarias", { keyPath:"id", autoIncrement:true }); };
+      r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); r.onblocked = () => ko(new Error("bloqueada"));
+    } catch (e) { ko(e); }
+  });
+  dbCopias.catch(() => { dbCopias = null; });
+  return dbCopias;
+}
+// Guarda una versión como copia. Devuelve true si ha quedado guardada (o ya lo estaba).
+async function guardarCopia(st, motivo, almacen = "copias"){
+  if (!st) return true;
+  const h = huella(st);
+  if (almacen === "copias" && h === ultimaHuellaCopia) return true;
+  const copia = { t:Date.now(), motivo, updatedAt:st.updatedAt||0, datos:clonar(st) };
+  try {
+    const db = await abrirCopias();
+    await new Promise((ok, ko) => {
+      const tx = db.transaction(almacen, "readwrite"), os = tx.objectStore(almacen);
+      os.add(copia);
+      const rk = os.getAllKeys();
+      rk.onsuccess = () => { const ks = rk.result; ks.slice(0, Math.max(0, ks.length - COPIAS_MAX[almacen])).forEach(k => os.delete(k)); };
+      tx.oncomplete = ok; tx.onerror = () => ko(tx.error); tx.onabort = () => ko(tx.error);
+    });
+    if (almacen === "copias") ultimaHuellaCopia = h;
+    return true;
+  } catch {
+    try { localStorage.setItem("sinapsis-copia-emergencia", JSON.stringify(copia)); if (almacen === "copias") ultimaHuellaCopia = h; return true; } catch { return false; }
+  }
+}
+async function listarCopias(){
+  let lista = [];
+  try {
+    const db = await abrirCopias();
+    for (const almacen of ["copias", "diarias"]) {
+      const filas = await new Promise((ok, ko) => { const r = db.transaction(almacen).objectStore(almacen).getAll(); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
+      lista.push(...filas.map(c => ({...c, almacen})));
+    }
+  } catch {}
+  try { const e = JSON.parse(localStorage.getItem("sinapsis-copia-emergencia") || "null"); if (e && e.datos) lista.push({...e, almacen:"emergencia", id:0}); } catch {}
+  return lista.sort((a,b) => b.t - a.t);
+}
+// Una copia al día, por si se borra algo sin querer.
+async function copiaDiaria(){
+  if (!(state.updatedAt > 0)) return;
+  const lista = (await listarCopias()).filter(c => c.almacen === "diarias");
+  if (lista[0] && (Date.now() - lista[0].t < 20*3600e3 || huella(lista[0].datos) === huella(state))) return;
+  guardarCopia(state, "Copia diaria automática", "diarias");
+}
+
+/* ---------- Sincronización con la cuenta ---------- */
+function listo(){ modo = "db"; pintarSync(); }
+function adoptar(rem, ru){
+  state = rem; state.updatedAt = ru || rem.updatedAt || Date.now();
+  guardarLocal(); if (!document.querySelector(".scrim")) render();
+  listo();
+}
+// ¿Cómo se relacionan la versión de aquí y la de la cuenta?
+function relacion(loc, rem){
+  if (loc.rev && loc.rev === rem.rev) return "igual";
+  if (loc.rev && rem.rev && (rem.hist||[]).includes(loc.rev)) return "nube-sigue"; // la de la cuenta se hizo a partir de la de aquí
+  if (loc.rev && rem.rev && (loc.hist||[]).includes(rem.rev)) return "aqui-sigue"; // la de aquí se hizo a partir de la de la cuenta
+  if (huella(loc) === huella(rem)) return "igual";
+  if (!loc.rev || !rem.rev) return "antigua"; // guardada por una versión anterior de la app
+  return "distintas";
+}
+function programarGuardado(ms = 700){
   if (!sb || !cuenta || ui.conflicto) return;
   clearTimeout(timerGuardar);
-  timerGuardar = setTimeout(subir, 700);
+  timerGuardar = setTimeout(subir, ms);
 }
 async function subir(){
-  if (!sb || !cuenta) return;
-  ultimaEscritura = state.updatedAt;
-  const { error } = await sb.from("sinapsis").upsert({ user_id: cuenta.id, datos: state, updated_at: state.updatedAt });
-  if (error) { modo = "pendiente"; clearTimeout(timerGuardar); timerGuardar = setTimeout(subir, 15000); }
-  else modo = "db";
-  pintarSync();
+  if (!sb || !cuenta || ui.conflicto) return;
+  if (!nubeLeida) return bajar();            // primero mirar qué hay en la nube
+  if (subiendo) { programarGuardado(); return; }
+  if (nube && nube.rev && state.rev === nube.rev) { listo(); return; }
+  if (!state.rev) { state.rev = uid() + uid(); state.hist = state.hist || []; }
+  if (nube && state.updatedAt <= nube.updated_at) state.updatedAt = nube.updated_at + 1;
+  guardarLocal();
+  const datos = clonar(state), rev = datos.rev, ua = datos.updatedAt;
+  subiendo = true;
+  let res;
+  try {
+    res = !nube
+      ? await sb.from("sinapsis").insert({ user_id: cuenta.id, datos, updated_at: ua }).select("updated_at")
+      // Solo se cambia si la nube sigue como la vimos; si otro dispositivo guardó mientras, no se pisa nada.
+      : await sb.from("sinapsis").update({ datos, updated_at: ua }).eq("user_id", cuenta.id).eq("updated_at", nube.updated_at).select("updated_at");
+  } catch (e) { res = { error: e }; }
+  subiendo = false;
+  if (res.error) {
+    if (res.error.code === "23505") { nubeLeida = false; bajar(); return; } // la fila la acaba de crear otro dispositivo
+    modo = "pendiente"; pintarSync(); clearTimeout(timerGuardar); timerGuardar = setTimeout(subir, 15000); return;
+  }
+  if (!res.data || !res.data.length) { nubeLeida = false; bajar(); return; } // la nube cambió: mirar antes de nada
+  nube = { updated_at: ua, rev };
+  if (state.rev !== rev) programarGuardado(); else listo();
 }
-// Trae lo de la cuenta y decide qué versión vale (la más reciente).
 async function bajar(){
   if (!sb || !cuenta) return;
-  const { data, error } = await sb.from("sinapsis").select("datos, updated_at").eq("user_id", cuenta.id).maybeSingle();
-  if (error) { modo = "pendiente"; pintarSync(); return; }
-  const primera = primeraBajada; primeraBajada = false;
-  let vinculada = null; try { vinculada = localStorage.getItem(LS_VINC); } catch {}
-  if (!data) { // cuenta recién creada: se sube lo que haya en este dispositivo
-    try { localStorage.setItem(LS_VINC, cuenta.id); } catch {}
-    state.updatedAt = Date.now(); guardarLocal(); return subir();
-  }
-  // Primera vez en este dispositivo con esta cuenta y aquí ya había cosas: que elija ella.
-  if (primera && vinculada !== cuenta.id && tieneDatos(state) && state.updatedAt > 0) {
-    let remotoConDatos = false; try { remotoConDatos = tieneDatos(completar(JSON.parse(JSON.stringify(data.datos)))); } catch {}
-    // La cuenta está vacía: se queda lo de este dispositivo sin preguntar.
-    if (!remotoConDatos) { try { localStorage.setItem(LS_VINC, cuenta.id); } catch {} state.updatedAt = Date.now(); guardarLocal(); return subir(); }
-    // Este dispositivo no tiene nada propio: se usa lo de la cuenta.
-    ui.conflicto = data; preguntarConflicto(); return;
-  }
-  try { localStorage.setItem(LS_VINC, cuenta.id); } catch {}
-  if (primera && vinculada !== cuenta.id && !tieneDatos(state)) { state.updatedAt = 0; }
-  aplicarRemoto(data);
+  if (bajando) { repetirBajada = true; return; }
+  bajando = true;
+  try { await bajarUnaVez(); } catch { modo = "pendiente"; pintarSync(); }
+  bajando = false;
+  if (repetirBajada) { repetirBajada = false; bajar(); }
 }
-function aplicarRemoto(d){
-  if (!d || !d.datos || ui.conflicto) return;
-  const r = Number(d.updated_at) || 0;
-  if (r === ultimaEscritura && r === state.updatedAt) { modo = "db"; pintarSync(); return; }
-  if (r > (state.updatedAt || 0)) {
-    try { state = completar(d.datos); state.updatedAt = r; guardarLocal(); if (!document.querySelector(".scrim")) render(); } catch {}
-    modo = "db"; pintarSync();
-  } else if (r < (state.updatedAt || 0)) programarGuardado();
-  else { modo = "db"; pintarSync(); }
+async function bajarUnaVez(){
+  const { data, error } = await sb.from("sinapsis").select("datos, updated_at").eq("user_id", cuenta.id).maybeSingle();
+  if (error) { modo = "pendiente"; pintarSync(); clearTimeout(timerGuardar); timerGuardar = setTimeout(bajar, 15000); return; }
+  if (ui.conflicto) return;
+  let vinculada = null; try { vinculada = localStorage.getItem(LS_VINC); } catch {}
+  const vincular = () => { try { localStorage.setItem(LS_VINC, cuenta.id); } catch {} };
+  if (!data || !data.datos) { // cuenta sin nada todavía: se sube lo de este dispositivo
+    nube = data ? { updated_at: Number(data.updated_at) || 0, rev: null } : null; nubeLeida = true;
+    vincular(); programarGuardado(0); return;
+  }
+  let rem; try { rem = completar(clonar(data.datos)); } catch { return; }
+  const ru = Number(data.updated_at) || 0;
+  nube = { updated_at: ru, rev: rem.rev || null }; nubeLeida = true;
+  // Primera vez con esta cuenta en este dispositivo.
+  if (vinculada !== cuenta.id) {
+    const rel = relacion(state, rem);
+    if (rel !== "igual" && state.updatedAt > 0 && tieneDatos(state)) {
+      if (!tieneDatos(rem)) { // la cuenta está vacía: se queda lo de aquí (y la de la cuenta, como copia)
+        await guardarCopia(rem, "Versión de la cuenta antes de subir la de este dispositivo");
+        vincular(); programarGuardado(0); return;
+      }
+      ui.conflicto = { datos: rem, updated_at: ru }; preguntarConflicto(); return;
+    }
+    vincular();
+    if (rel !== "igual") {
+      if (state.updatedAt > 0) await guardarCopia(state, "Versión de este dispositivo antes de traer la de la cuenta");
+      adoptar(rem, ru); return;
+    }
+  }
+  await resolver(rem, ru);
+}
+async function resolver(rem, ru){
+  if (ui.conflicto) return;
+  const rel = relacion(state, rem);
+  if (rel === "igual") { if (!state.rev && rem.rev) { state.rev = rem.rev; state.hist = rem.hist || []; guardarLocal(); } listo(); return; }
+  if (rel === "nube-sigue") { adoptar(rem, ru); return; }
+  if (rel === "aqui-sigue") { programarGuardado(0); return; }
+  const antes = state.rev, antesT = state.updatedAt;
+  if (rel === "antigua") {
+    if (ru > (state.updatedAt || 0)) {
+      if (state.updatedAt > 0) await guardarCopia(state, "Versión de este dispositivo antes de traer la de la cuenta");
+      if (state.rev !== antes || state.updatedAt !== antesT) return resolver(rem, ru); // cambió algo mientras: volver a mirar
+      adoptar(rem, ru);
+    } else {
+      await guardarCopia(rem, "Versión de la cuenta antes de subir la de este dispositivo");
+      programarGuardado(0);
+    }
+    return;
+  }
+  // Dos versiones distintas que no vienen una de otra: que elija ella. La otra se guarda como copia.
+  ui.conflicto = { datos: rem, updated_at: ru }; preguntarConflicto();
 }
 function preguntarConflicto(){
-  abrir(`<h2>Ya tienes cosas en tu cuenta</h2>
-    <p class="muted" style="margin:0">En este dispositivo también hay datos guardados. ¿Con cuáles te quedas? Los otros se borrarán.</p>
+  const c = ui.conflicto;
+  abrir(`<h2>Hay dos versiones distintas</h2>
+    <p class="muted" style="margin:0">Lo que hay en tu cuenta no coincide con lo que hay en este dispositivo (por ejemplo, porque has usado otro sin conexión). ¿Con cuál sigues?</p>
     <div class="actions" style="flex-direction:column;align-items:stretch">
-      <button class="btn primary" data-a="usarCuenta">Usar los de mi cuenta</button>
-      <button class="btn" data-a="usarDispositivo">Usar los de este dispositivo</button></div>
-    <p class="muted small" style="margin:0">Si dudas, elige «mi cuenta»: es lo que ya tienes en tus otros dispositivos.</p>`);
+      <button class="btn primary" data-a="usarCuenta" style="flex-direction:column;gap:2px;height:auto;padding:12px 16px">La de mi cuenta<span class="small" style="opacity:.8">${esc(fmtCuando(c.updated_at))} · ${esc(resumen(c.datos))}</span></button>
+      <button class="btn" data-a="usarDispositivo" style="flex-direction:column;gap:2px;height:auto;padding:12px 16px">La de este dispositivo<span class="small" style="opacity:.8">${esc(fmtCuando(state.updatedAt))} · ${esc(resumen(state))}</span></button>
+      <button class="btn ghost" data-a="descargarAmbas">Descargar las dos en un archivo</button></div>
+    <p class="muted small" style="margin:0">No se borra nada: la que no elijas se guarda como copia y puedes recuperarla cuando quieras en Progreso → Copia de seguridad → Versiones anteriores.</p>`);
 }
-function resolverConflicto(usarCuenta){
-  const d = ui.conflicto; ui.conflicto = null;
+async function resolverConflicto(usarCuenta){
+  const c = ui.conflicto; if (!c) return;
+  const ok = await guardarCopia(usarCuenta ? state : c.datos, usarCuenta ? "Versión de este dispositivo (elegiste la de la cuenta)" : "Versión de la cuenta (elegiste la de este dispositivo)");
+  if (!ok && !c.descargado) { toast("No he podido guardar la copia", "Pulsa «Descargar las dos en un archivo» y luego elige."); return; }
+  ui.conflicto = null;
   try { localStorage.setItem(LS_VINC, cuenta.id); } catch {}
-  if (usarCuenta) { state = completar(d.datos); state.updatedAt = Number(d.updated_at) || Date.now(); guardarLocal(); modo = "db"; }
-  else { state.updatedAt = Date.now(); guardarLocal(); subir(); }
-  cerrar(); toast(usarCuenta ? "Listo, ya tienes tus cosas" : "Subido a tu cuenta");
+  if (usarCuenta) adoptar(c.datos, c.updated_at);
+  else {
+    // La de aquí pasa a ser la siguiente versión de la de la cuenta.
+    state.hist = [c.datos.rev, ...(c.datos.hist||[]), ...(state.hist||[])].filter(Boolean).slice(0, 300);
+    marcarCambio(); guardarLocal(); programarGuardado(0);
+  }
+  cerrar(); toast(usarCuenta ? "Listo, ya tienes tus cosas" : "Subido a tu cuenta", "La otra versión está guardada en Versiones anteriores.");
+}
+function descargarArchivo(obj, nombre){
+  const blob = new Blob([JSON.stringify(obj)], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+}
+// Pone una versión guardada (copia o archivo) como la actual, sin perder la que había.
+async function recuperarVersion(datos){
+  await guardarCopia(state, "Versión que había antes de recuperar una copia");
+  const rev = state.rev, hist = state.hist, t = state.updatedAt;
+  const d = clonar(datos); delete d._copias; delete d._exportado;
+  state = completar(d); state.rev = rev; state.hist = hist; state.updatedAt = t;
+  marcarCambio(); guardarLocal(); programarGuardado(); render();
+}
+async function verVersiones(){
+  const lista = await listarCopias();
+  ui.versiones = lista;
+  abrir(`<h2>Versiones anteriores</h2>
+    <p class="muted small" style="margin:0">Copias guardadas solas en este dispositivo: una al día y cada vez que una versión iba a sustituir a otra distinta. Al recuperar una, lo que tienes ahora también se guarda aquí.</p>
+    ${lista.length ? `<div style="display:flex;flex-direction:column;gap:10px">${lista.map((c,i)=>`<div class="card" style="margin:0;padding:12px 14px">
+      <b>${esc(fmtCuando(c.t))}</b><div class="muted small">${esc(c.motivo||"")}</div><div class="muted small">${esc(resumen(c.datos))}</div>
+      <div class="actions" style="margin-top:8px"><button class="btn" data-a="recuperarCopia" data-v="${i}">Recuperar</button><button class="btn ghost" data-a="bajarCopia" data-v="${i}">Descargar</button></div></div>`).join("")}</div>`
+      : `<p class="muted" style="margin:0">Todavía no hay copias. Se irán guardando solas.</p>`}
+    <div class="actions"><button class="btn" data-a="cerrarVersiones">Cerrar</button></div>`);
 }
 
 // La librería de la cuenta va dentro de la app (supabase.js); el CDN solo queda de reserva.
@@ -878,16 +1048,19 @@ async function conectar(){
 }
 function alCambiarCuenta(){
   if (canal) { sb.removeChannel(canal); canal = null; }
-  if (!cuenta) { modo = "local"; primeraBajada = true; render(); return; }
+  clearTimeout(timerGuardar); nube = null; nubeLeida = false;
+  if (!cuenta) { modo = "local"; render(); return; }
   modo = "pendiente"; pintarSync();
+  // Si otro dispositivo guarda algo, se baja la versión completa y se compara (nunca se aplica a ciegas).
   canal = sb.channel("sinapsis-" + cuenta.id)
-    .on("postgres_changes", { event: "*", schema: "public", table: "sinapsis", filter: "user_id=eq." + cuenta.id }, p => aplicarRemoto(p.new))
+    .on("postgres_changes", { event: "*", schema: "public", table: "sinapsis", filter: "user_id=eq." + cuenta.id }, p => { if (!(p.new && nube && Number(p.new.updated_at) === nube.updated_at)) bajar(); })
     .subscribe();
   bajar();
 }
 // Al volver a la app (desde otra app o pestaña) se trae lo último.
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && cuenta) bajar(); });
-addEventListener("online", () => { if (cuenta) { bajar(); } });
+// Hasta haberlo mirado, no se sube nada (así una versión vieja nunca pisa a una nueva).
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && cuenta) { nubeLeida = false; bajar(); } });
+addEventListener("online", () => { if (cuenta) { nubeLeida = false; bajar(); } });
 
 /* Cuenta: entrar, crear, salir, recuperar contraseña */
 const ERRORES_AUTH = {
@@ -946,7 +1119,7 @@ async function olvide(){
   cerrar(); toast("Te hemos enviado un correo", "Ábrelo y elige una contraseña nueva.");
 }
 function commit(){
-  state.updatedAt = Date.now();
+  marcarCambio();
   guardarLocal(); programarGuardado(); render(); revisarLogros();
 }
 
@@ -1004,7 +1177,7 @@ function revisarLogros(){
   const nuevos = LOGROS.filter(l=>!state.vistos.includes(l.id) && l.ok());
   if (!nuevos.length) return;
   nuevos.forEach(l=>state.vistos.push(l.id));
-  guardarLocal(); programarGuardado();
+  marcarCambio(); guardarLocal(); programarGuardado();
   const l = nuevos[0];
   confeti(true);
   toast(`Logro: ${l.n}`, MENSAJES_LUIS[Math.floor(Math.random()*MENSAJES_LUIS.length)]);
@@ -1177,7 +1350,8 @@ function vistaProgreso(){
   if (WEB) h += `<section class="card"><h2>Copia de seguridad</h2>
     <p class="muted small" style="margin:0">${cuenta ? "Tus cosas ya están a salvo en tu cuenta. Esta copia es un extra, por si acaso." : "Todo se guarda en este móvil. Descarga una copia de vez en cuando (por ejemplo, a iCloud Drive) para no perder nada si cambias de móvil o borras los datos de Safari."}</p>
     <div class="actions"><button class="btn primary" data-a="exportar">Descargar copia</button>
-    <label class="btn" for="f-restaurar" style="cursor:pointer">Restaurar copia</label><input id="f-restaurar" type="file" accept=".json,application/json" hidden></div></section>`;
+    <label class="btn" for="f-restaurar" style="cursor:pointer">Restaurar copia</label><input id="f-restaurar" type="file" accept=".json,application/json" hidden>
+    <button class="btn" data-a="versiones">Versiones anteriores</button></div></section>`;
   return h;
 }
 
@@ -1250,7 +1424,7 @@ function calificar(v){
   if (v===0) t.fallo = true; else delete t.fallo;
   anotar("card", t.id+"@"+Date.now());
   se.i++; se.flip = false;
-  state.updatedAt = Date.now(); guardarLocal(); programarGuardado();
+  marcarCambio(); guardarLocal(); programarGuardado();
   pintarEstudio();
 }
 function anotarLogrosFin(){ revisarLogros(); }
@@ -2172,10 +2346,17 @@ document.addEventListener("click", ev => {
     case "nuevoTipo": formTipo(); break;
     case "editTipo": formTipo(id); break;
     case "exportar": {
-      const blob = new Blob([JSON.stringify(state)], {type:"application/json"});
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `sinapsis-copia-${hoy()}.json`;
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
-      toast("Copia descargada", "Guárdala en Archivos o iCloud Drive."); break; }
+      // Todo: lo actual y, dentro del mismo archivo, las versiones anteriores guardadas en este dispositivo.
+      listarCopias().then(copias => { descargarArchivo({...state, _exportado: new Date().toISOString(), _copias: copias.map(({t,motivo,datos})=>({t,motivo,datos}))}, `sinapsis-copia-${hoy()}.json`);
+        toast("Copia descargada", "Guárdala en Archivos o iCloud Drive."); }); break; }
+    case "versiones": verVersiones(); break;
+    case "cerrarVersiones": ui.versiones = null; cerrar(); break;
+    case "bajarCopia": { const c = (ui.versiones||[])[+el.dataset.v]; if (c) descargarArchivo(c.datos, `sinapsis-version-${iso(new Date(c.t))}.json`); break; }
+    case "recuperarCopia": { const c = (ui.versiones||[])[+el.dataset.v]; if (!c) break;
+      if (!confirm(`¿Volver a la versión del ${fmtCuando(c.t)}? Lo que tienes ahora se guardará también como copia.`)) break;
+      ui.versiones = null; recuperarVersion(c.datos).then(() => { cerrar(); toast("Versión recuperada", "Lo que tenías antes está en Versiones anteriores."); }); break; }
+    case "descargarAmbas": { const c = ui.conflicto; if (!c) break; c.descargado = true;
+      descargarArchivo({cuenta: c.datos, esteDispositivo: state, _exportado: new Date().toISOString()}, `sinapsis-dos-versiones-${hoy()}.json`); toast("Descargado", "Ahora ya puedes elegir."); break; }
     case "uniVista": ui.uniVista = el.dataset.v; render(); break;
     case "calma": desbloquearAudio(); abrirCalma("menu"); break;
     case "animo": { const d = hoy(), nuevo = !state.animo[d]; state.animo[d] = {v:+el.dataset.v}; if (nuevo) anotar("animo", "animo@"+d);
@@ -2307,7 +2488,7 @@ document.addEventListener("change", ev => {
   if (ev.target.id !== "f-restaurar" || !ev.target.files[0]) return;
   const fr = new FileReader();
   fr.onload = () => { try { const d = JSON.parse(fr.result); if (!Array.isArray(d.asignaturas)) throw 0;
-      state = completar(d); state.updatedAt = Date.now(); guardarLocal(); programarGuardado(); render(); toast("Copia restaurada"); }
+      recuperarVersion(d).then(() => toast("Copia restaurada", "Lo que tenías antes está en Versiones anteriores.")); }
     catch { toast("Ese archivo no es una copia de Sinapsis", "Elige el archivo sinapsis-copia-….json"); } };
   fr.readAsText(ev.target.files[0]);
 });
@@ -2350,7 +2531,7 @@ function revisarSorpresa(){
   let local = false; try { local = localStorage.getItem("sinapsis-"+m.id)==="1"; } catch {}
   if (local) return;
   state.vistos.push(m.id); try { localStorage.setItem("sinapsis-"+m.id,"1"); } catch {}
-  state.updatedAt = Date.now(); guardarLocal(); programarGuardado();
+  marcarCambio(); guardarLocal(); programarGuardado();
   let n = 0; const letras = t => t.split(" ").map(w=>`<span class="w">${[...w].map(c=>`<span style="--i:${n++}">${esc(c)}</span>`).join("")}</span>`).join(" ");
   const corazones = Array.from({length:18},(_,i)=>`<i style="--x:${Math.round(Math.random()*100)}%;--d:${(5+Math.random()*5).toFixed(1)}s;--t:${(Math.random()*4).toFixed(1)}s;--s:${(14+Math.random()*22)|0}px">${["❤","♡","❥","✿","♥"][i%5]}</i>`).join("");
   const el = document.createElement("div");
@@ -2394,6 +2575,7 @@ try { localStorage.removeItem("sinapsis-faceid"); } catch {}
 render();
 conectar();
 setTimeout(revisarSorpresa, 1600);
+setTimeout(copiaDiaria, 3000);
 if (WEB && "serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js"); } catch {} }
 </script>
 

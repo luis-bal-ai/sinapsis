@@ -1220,7 +1220,7 @@ function cabecera(eyebrow, titulo, html){
 `;
 }
 function itemPendiente({tipo,o}){
-  const a = asig(o.asig), c = o.hecho ? {txt: tipo==="exam" && o.nota ? `Nota: ${o.nota}` : (tipo==="exam"?"Hecho":"Entregado"), cls:"ok"} : cuando(o.fecha);
+  const a = asig(o.asig), c = o.hecho ? {txt: o.nota ? `Nota: ${esc(o.nota)}` : (tipo==="exam"?"Hecho":"Entregado"), cls:"ok"} : cuando(o.fecha);
   const arr = tipo==="trab" ? o.subtareas : o.temas;
   const prog = arr.length ? `${arr.filter(x=>x.ok).length}/${arr.length}` : "";
   return `<button class="item" data-a="ver" data-tipo="${tipo}" data-id="${o.id}">
@@ -2170,11 +2170,12 @@ function verTrabajo(id){
   const t = state.trabajos.find(x=>x.id===id); if (!t) return cerrar();
   const a = asig(t.asig), c = cuando(t.fecha);
   abrir(`<div class="detail-head"><span class="s" style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-3)"><span class="dot" style="width:9px;height:9px;border-radius:50%;background:${a.color};display:inline-block"></span>${esc(a.nombre)}</span>
-    <h2>${esc(t.titulo)}</h2><span class="when ${t.hecho?"ok":c.cls}" style="text-align:left">Entrega: ${fmtFecha(t.fecha)}${t.hecho?" · Entregado":c.cls==="ok"?"":` · ${c.txt}`}</span></div>
+    <h2>${esc(t.titulo)}</h2><span class="when ${t.hecho?"ok":c.cls}" style="text-align:left">Entrega: ${fmtFecha(t.fecha)}${t.hecho?` · Entregado${t.nota?` · Nota: ${esc(t.nota)}`:""}`:c.cls==="ok"?"":` · ${c.txt}`}</span></div>
     <div><div class="sec-head"><h2 style="font-size:16px">Pasos</h2><span class="muted small">${t.subtareas.filter(s=>s.ok).length}/${t.subtareas.length}</span></div>
     <div class="subs">${t.subtareas.map(s=>`<button class="sub ${s.ok?"on":""}" data-a="sub" data-tipo="trab" data-id="${t.id}" data-s="${s.id}"><span class="box">${ICON.check}</span><span>${esc(s.t)}</span></button>`).join("")}</div>
     <form class="addline" data-f="addSub" data-tipo="trab" data-id="${t.id}"><input id="f-add" placeholder="Añadir un paso" aria-label="Nuevo paso"><button class="btn">Añadir</button></form></div>
     ${t.notas?`<div class="notes">${esc(t.notas)}</div>`:""}
+    ${t.hecho?`<form class="field" data-f="nota" data-tipo="trab" data-id="${t.id}"><label for="f-nota">Nota obtenida</label><div class="addline"><input id="f-nota" inputmode="decimal" value="${esc(t.nota)}" placeholder="Ej. 8,5"><button class="btn">Guardar</button></div></form>`:""}
     <div class="actions"><button class="btn primary" data-a="hecho" data-tipo="trab" data-id="${t.id}">${t.hecho?"Marcar como pendiente":"Marcar como entregado"}</button>
     <button class="btn" data-a="editTrab" data-id="${t.id}">Editar</button>${botonBorrar("trab",t.id)}</div>`);
 }
@@ -2480,7 +2481,8 @@ document.addEventListener("submit", ev => {
     const o = (f.dataset.tipo==="trab"?state.trabajos:state.examenes).find(x=>x.id===id);
     (f.dataset.tipo==="trab"?o.subtareas:o.temas).push({id:uid(), t, ok:false});
     commit(); f.dataset.tipo==="trab"?verTrabajo(id):verExamen(id); document.getElementById("f-add")?.focus(); }
-  if (k==="nota"){ state.examenes.find(x=>x.id===id).nota = v("f-nota"); commit(); toast("Nota guardada"); }
+  if (k==="nota"){ const o = (f.dataset.tipo==="trab"?state.trabajos:state.examenes).find(x=>x.id===id); if (!o) return;
+    o.nota = v("f-nota"); commit(); document.activeElement?.blur(); toast("Nota guardada"); }
 });
 document.addEventListener("input", ev => { if (ev.target.id==="f-th" || ev.target.id==="f-dur") actualizarFin(); });
 document.addEventListener("change", ev => { if (ev.target.id==="f-rep") document.querySelector(".rdias")?.toggleAttribute("hidden", ev.target.value!=="dias"); });
@@ -2573,7 +2575,8 @@ function render(){
 addEventListener("resize", () => { if (ui.tab==="prog") dibujarRed(); });
 try { localStorage.removeItem("sinapsis-faceid"); } catch {}
 render();
-conectar();
+// La primera vez que se abre esta versión, se guarda una copia de todo antes de conectar con la cuenta.
+(state.updatedAt > 0 && !state.rev ? guardarCopia(state, "Copia automática al estrenar la versión nueva", "diarias") : Promise.resolve()).finally(conectar);
 setTimeout(revisarSorpresa, 1600);
 setTimeout(copiaDiaria, 3000);
 if (WEB && "serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js"); } catch {} }

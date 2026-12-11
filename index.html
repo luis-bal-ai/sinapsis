@@ -642,6 +642,8 @@ nav.tabs button.on{color:var(--accent);background:var(--accent-soft)}
 .fin-as{font-weight:700}
 .fin-row .iconbtn{flex:none;width:34px;height:34px;background:transparent;color:var(--ink-3)}
 .fin-row.arr{opacity:.4}
+.fin-row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.fin-fantasma{position:fixed;z-index:80;pointer-events:none;background:var(--surface);border-radius:14px;box-shadow:0 14px 34px -10px rgba(0,0,0,.35);padding:0 10px;opacity:.95;transform:scale(1.03);border-top:0}
 .fin-day.hoy{outline:2px solid var(--accent);outline-offset:-2px}
 .fin-day.pasado{opacity:.75}
 .fin-day.soltar{outline:2px dashed var(--accent);outline-offset:-2px;background:var(--accent-soft)}
@@ -672,7 +674,7 @@ nav.tabs button.on{color:var(--accent);background:var(--accent-soft)}
 /* ============ Personaliza aquí ============ */
 const NOMBRE = "Claudia";
 const WEB = true; // true en la versión publicada fuera de Claude (activa la copia de seguridad)
-const APP_VERSION = "2026-12-11.1"; // cambiar junto con version.json en cada publicación
+const APP_VERSION = "2026-12-11.2"; // cambiar junto con version.json en cada publicación
 // Cuenta y sincronización (Supabase). Pega aquí los datos de tu proyecto:
 // Supabase → Project Settings → API → "Project URL" y la clave "anon public" / "publishable".
 // Si se dejan vacíos, la app funciona como antes: todo se guarda solo en el dispositivo.
@@ -1342,17 +1344,18 @@ function finRepartir(){
    hechos: {sesión: día en que la hizo}, mov: {sesión: día al que la ha movido}. El reparto base nunca cambia. */
 const FIN_TIPOS = {e:"Estudiar", r:"Repasar", f:"Repaso final", x:"Repasar", g:"Repaso general", q:"Repaso rápido"};
 const FIN_FIN = FINALES[FINALES.length-1].examen;
+const FIN_RATON = matchMedia("(hover:hover) and (pointer:fine)").matches; // ordenador: arrastrar normal; móvil y tablet: mantener pulsado
 let finBase = null;
 const finPlan = () => finBase || (finBase = finRepartir());
 const finDatos = () => state.finales || {hechos:{}, mov:{}};
 function finW(){ state.finales = state.finales || {hechos:{}, mov:{}}; state.finales.hechos = state.finales.hechos || {}; state.finales.mov = state.finales.mov || {}; return state.finales; }
-// Lo que estudia un día le sale como repaso rápido al día siguiente y al otro (hasta la víspera del examen).
+// Lo que estudia un día le sale como repaso rápido al día siguiente, al otro y a la semana (hasta la víspera del examen).
 function finRapidos(){
   const H = finDatos().hechos || {}, out = [];
   finPlan().ses.forEach(x => {
     if (x.tipo !== "e" || !H[x.id]) return;
     const S = finS(x.s);
-    [1, 2].forEach(k => { const d = isoAdd(H[x.id], k); if (d >= S.examen) return;
+    [1, 2, 7].forEach(k => { const d = isoAdd(H[x.id], k); if (d >= S.examen) return;
       out.push({id:`${x.id}-q${k}`, s:x.s, si:x.si, i:x.i, tipo:"q", k, t:x.t, min:r5(Math.min(20, Math.max(10, x.min*0.15))), base:d}); });
   });
   return out;
@@ -1424,7 +1427,7 @@ function finMarcar(id){
   commit();
   if (!ahora) return;
   const x = finPor(id), S = finS(x.s);
-  if (x.tipo === "e") toast("¡Tema estudiado!", "Mañana y pasado te saldrá un repaso rápido para que no se te olvide.");
+  if (x.tipo === "e") toast("¡Tema estudiado!", "Te saldrá un repaso rápido mañana, pasado y dentro de una semana para que no se te olvide.");
   const delDia = finDe(d).filter(s => !finCaducada(s) || d >= hoy());
   if (finProgreso(S.k).pct >= 1) { confeti(true); toast(`¡${S.corto} preparada!`, "Has hecho todo el plan de esta asignatura. A por el examen."); }
   else if (d === hoy() && delDia.every(s => finHecha(s.id))) { confeti(true); toast("¡Plan de hoy terminado!", MENSAJES_LUIS[Math.floor(Math.random()*MENSAJES_LUIS.length)]); }
@@ -1434,8 +1437,8 @@ const finNombreDia = d => d === hoy() ? "Hoy" : d === isoAdd(hoy(), 1) ? "Mañan
 
 function finFila(x, opts = {}){
   const S = finS(x.s), ok = finHecha(x.id), d = finDia(x.id), tarde = !ok && d < hoy();
-  const meta = [FIN_TIPOS[x.tipo] + (x.tipo === "e" && x.det ? ` (${x.det})` : "") + (x.tipo === "q" ? (x.k === 1 ? " de lo de ayer" : " de lo de anteayer") : ""), finMin(x.min), opts.conDia ? finNombreDia(d) : "", tarde && !opts.conDia ? "atrasada" : ""].filter(Boolean).join(" · ");
-  return `<div class="bj fin-row" draggable="true" data-fin-drag="${x.id}"><div class="todo ${ok?"on":""}" style="--c:${finColor(S)}">
+  const meta = [FIN_TIPOS[x.tipo] + (x.tipo === "e" && x.det ? ` (${x.det})` : "") + (x.tipo === "q" ? (x.k === 1 ? " de lo de ayer" : x.k === 2 ? " de lo de anteayer" : " de hace una semana") : ""), finMin(x.min), opts.conDia ? finNombreDia(d) : "", tarde && !opts.conDia ? "atrasada" : ""].filter(Boolean).join(" · ");
+  return `<div class="bj fin-row" ${FIN_RATON ? 'draggable="true"' : ""} data-fin-drag="${x.id}"><div class="todo ${ok?"on":""}" style="--c:${finColor(S)}">
     <button class="tk" data-a="finHecho" data-id="${x.id}" aria-pressed="${ok}" aria-label="${ok?"Desmarcar":"Marcar como hecha"}"><span class="box">${ICON.check}</span></button>
     <button class="tt" data-a="finVer" data-id="${x.id}"><span class="fin-dot" style="background:${finColor(S)}" aria-hidden="true"></span><span class="txt">${opts.sinAsig ? "" : `<b class="fin-as">${esc(S.corto)}</b> · `}${esc(x.t)}<small>${esc(meta)}</small></span></button></div>
     ${ok ? "" : `<button class="iconbtn" data-a="finVer" data-id="${x.id}" title="Mover a otro día" aria-label="Mover ${esc(x.t)} a otro día">${ICON.cal}</button>`}</div>`;
@@ -1496,7 +1499,7 @@ function vistaFinales(){
       ${ses.length ? `<div class="todos">${ses.map(x => finFila(x)).join("")}</div>` : (exs.length ? "" : `<div class="fin-vacio">${cap ? "Sin nada: buen día para ponerte al día o descansar." : "Día de descanso. Disfrútalo."}</div>`)}
     </section>`; }).join("");
   if (hastaVer < FIN_FIN) h += `<button class="btn" data-a="finTodo" style="align-self:center">Ver todos los días hasta el ${esc(fmtFecha(FIN_FIN))}</button>`;
-  h += `<p class="muted small" style="margin:0">Cada tema tiene tres pasadas: <b>estudiar</b>, <b>repasar</b> (al menos dos días después) y un <b>repaso final</b> los días antes del examen. Además, cuando marcas un tema como estudiado, al día siguiente y al otro te sale un <b>repaso rápido</b>. Toca la casilla al terminar, o el calendario de una sesión para moverla a otro día${matchMedia("(hover:hover)").matches ? " (también puedes arrastrarla)" : ""}.</p>`;
+  h += `<p class="muted small" style="margin:0">Cada tema tiene tres pasadas: <b>estudiar</b>, <b>repasar</b> (al menos dos días después) y un <b>repaso final</b> los días antes del examen. Además, cuando marcas un tema como estudiado, te sale un <b>repaso rápido</b> al día siguiente, al otro y a la semana. Toca la casilla al terminar. Para adelantar o retrasar una sesión, ${matchMedia("(hover:hover) and (pointer:fine)").matches ? "arrástrala" : "mantenla pulsada y arrástrala"} a otro día, o toca su calendario.</p>`;
   return h;
 }
 // Hoja de una sesión: hecha, Pomodoro y mover de día.
@@ -1507,10 +1510,11 @@ function finVer(id){
   abrir(`<div class="detail-head"><span style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-3)"><span style="width:9px;height:9px;border-radius:50%;background:${finColor(S)};display:inline-block"></span>${esc(S.nombre)} · examen ${esc(fmtFecha(S.examen))}</span>
     <h2>${esc(FIN_TIPOS[x.tipo])}: ${esc(x.t)}</h2><span class="when ${ok?"ok":d<hoy()?"late":"soon"}" style="text-align:left">${esc(finNombreDia(d))} · ${finMin(x.min)}${ok?" · Hecha ✓":""}</span></div>
     ${x.det ? `<div class="notes">${esc(x.det)}</div>` : ""}
-    ${x.tipo === "q" ? `<div class="pace">Repaso rápido de lo que estudiaste ${x.k === 1 ? "ayer" : "anteayer"}: relee tus esquemas y intenta explicarlo sin mirar.</div>` : ""}
+    ${x.tipo === "q" ? `<div class="pace">Repaso rápido de lo que estudiaste ${x.k === 1 ? "ayer" : x.k === 2 ? "anteayer" : "hace una semana"}: relee tus esquemas y intenta explicarlo sin mirar.</div>` : ""}
     ${S.nota && x.tipo !== "e" ? `<div class="pace">${esc(S.nota)}</div>` : ""}
     <div class="actions"><button class="btn primary" data-a="finHecho" data-id="${id}" data-cerrar="1">${ok ? "Desmarcar" : "Hecha"}</button>
-      ${ok ? "" : `<button class="btn" data-a="finEmpezar" data-id="${id}">Empezar con Pomodoro</button>`}</div>
+      ${ok ? "" : `<button class="btn" data-a="finEmpezar" data-id="${id}">Empezar con Pomodoro</button>`}
+      ${!ok && d > hoy() ? `<button class="btn" data-a="finMover" data-id="${id}" data-d="${hoy()}">Adelantar a hoy</button>` : ""}</div>
     ${ok ? "" : `<div><div class="sec-head"><h2 style="font-size:16px">Pasar a otro día</h2>${d !== base ? `<button class="btn ghost" data-a="finMover" data-id="${id}" data-d="${base}" style="padding:0">Volver a su día (${esc(finFechaCorta(base))})</button>` : ""}</div>
       <div class="fin-dias">${opciones.map(k => { const c = finCarga(k), cap = finCapacidad(k);
         return `<button class="fin-dbtn ${k===d?"on":""}" data-a="finMover" data-id="${id}" data-d="${k}" ${k===d?"disabled":""}><b>${esc(finNombreDia(k))}</b><span>${k===hoy()||k===isoAdd(hoy(),1) ? esc(finFechaCorta(k)) : ""}</span><small>${cap ? (c ? finMin(c) : "libre") : "descanso"}</small><i style="width:${cap ? Math.min(100, Math.round(c/cap*100)) : 0}%"></i></button>`; }).join("")}</div>
@@ -1529,14 +1533,71 @@ function finEmpezar(id){
 document.addEventListener("dragstart", e => { const r = e.target.closest && e.target.closest("[data-fin-drag]"); if (!r) return; e.dataTransfer.setData("text/plain", r.dataset.finDrag); e.dataTransfer.effectAllowed = "move"; r.classList.add("arr"); });
 document.addEventListener("dragend", e => { document.querySelectorAll(".arr,.soltar").forEach(n => n.classList.remove("arr","soltar")); });
 document.addEventListener("dragover", e => { const d = e.target.closest && e.target.closest("[data-fin-dia]"); if (!d || d.classList.contains("pasado")) return; e.preventDefault(); document.querySelectorAll(".soltar").forEach(n => n !== d && n.classList.remove("soltar")); d.classList.add("soltar"); });
+function finSoltar(id, dia){
+  const x = finPor(id); if (!x || !dia) { render(); return; }
+  const lim = isoAdd(finS(x.s).examen, -1);
+  if (dia > lim) { toast("Ese día ya es tarde", `Tiene que ser antes del examen de ${finS(x.s).corto}.`); render(); return; }
+  if (dia < hoy()) { render(); return; }
+  if (dia === finDia(id)) { render(); return; }
+  const antes = dia < finDia(id);
+  finMover(id, dia); toast(antes ? "Adelantada" : "Movida", `${x.t} · ${finNombreDia(dia)}`);
+}
 document.addEventListener("drop", e => {
   const d = e.target.closest && e.target.closest("[data-fin-dia]"); if (!d) return; e.preventDefault();
-  const id = e.dataTransfer.getData("text/plain"), x = finPor(id); if (!x) return;
-  const dia = d.dataset.finDia, lim = isoAdd(finS(x.s).examen, -1);
-  if (dia > lim) { toast("Ese día ya es tarde", `Tiene que ser antes del examen de ${finS(x.s).corto}.`); render(); return; }
-  if (dia < hoy()) return;
-  finMover(id, dia); toast("Movida", `${x.t} · ${finNombreDia(dia)}`);
+  finSoltar(e.dataTransfer.getData("text/plain"), d.dataset.finDia);
 });
+// Con el dedo (iPhone, tablet): mantener pulsada una sesión y arrastrarla a otro día. La página se desplaza sola cerca de los bordes.
+let finTouch = null;
+document.addEventListener("touchstart", e => {
+  const r = e.target.closest && e.target.closest("[data-fin-drag]");
+  if (!r || e.touches.length > 1 || !document.querySelector("[data-fin-dia]") || finHecha(r.dataset.finDrag)) return;
+  const t = e.touches[0];
+  finTouch = {r, id:r.dataset.finDrag, x:t.clientX, y:t.clientY, activo:false};
+  finTouch.timer = setTimeout(() => {
+    if (!finTouch) return;
+    finTouch.activo = true; r.classList.add("arr");
+    const g = r.cloneNode(true), b = r.getBoundingClientRect();
+    g.className = "bj fin-row fin-fantasma"; g.style.width = b.width + "px"; g.style.left = b.left + "px"; g.style.top = b.top + "px";
+    finTouch.g = g; finTouch.dy = finTouch.y - b.top; document.body.appendChild(g);
+    try { navigator.vibrate && navigator.vibrate(12); } catch {}
+    const paso = () => { if (!finTouch || !finTouch.activo) return;
+      const y = finTouch.y, v = y < 90 ? -14 : y > innerHeight - 130 ? 14 : 0; if (v) { scrollBy(0, v); finMarcarDestino(); }
+      finTouch.raf = requestAnimationFrame(paso); };
+    finTouch.raf = requestAnimationFrame(paso);
+  }, 380);
+}, {passive:true});
+function finMarcarDestino(){
+  if (!finTouch) return;
+  // Mira por debajo de avisos o de la barra de abajo: el día que hay bajo el dedo.
+  const d = document.elementsFromPoint(finTouch.x, finTouch.y).map(el => el.closest("[data-fin-dia]")).find(Boolean);
+  document.querySelectorAll(".soltar").forEach(n => n !== d && n.classList.remove("soltar"));
+  if (d && !d.classList.contains("pasado")) d.classList.add("soltar");
+  finTouch.dest = d && !d.classList.contains("pasado") ? d.dataset.finDia : null;
+}
+document.addEventListener("touchmove", e => {
+  if (!finTouch) return;
+  const t = e.touches[0];
+  if (!finTouch.activo) { if (Math.abs(t.clientX - finTouch.x) > 8 || Math.abs(t.clientY - finTouch.y) > 8) { clearTimeout(finTouch.timer); finTouch = null; } return; } // está desplazando la página
+  e.preventDefault();
+  finTouch.x = t.clientX; finTouch.y = t.clientY;
+  finTouch.g.style.top = (t.clientY - finTouch.dy) + "px";
+  finMarcarDestino();
+}, {passive:false});
+function finFinTouch(e, cancelado){
+  if (!finTouch) return;
+  const T = finTouch; finTouch = null; clearTimeout(T.timer); cancelAnimationFrame(T.raf);
+  if (!T.activo) return;
+  e.preventDefault();
+  T.g && T.g.remove(); T.r.classList.remove("arr"); document.querySelectorAll(".soltar").forEach(n => n.classList.remove("soltar"));
+  finIgnorarClic = performance.now();
+  if (!cancelado) finSoltar(T.id, T.dest);
+}
+let finIgnorarClic = -1e9;
+document.addEventListener("touchend", e => finFinTouch(e, false), {passive:false});
+document.addEventListener("touchcancel", e => finFinTouch(e, true), {passive:false});
+// Tras soltar, que no se abra la sesión como si fuera un toque.
+document.addEventListener("click", e => { if (performance.now() - finIgnorarClic < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
+document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest("[data-fin-drag]")) e.preventDefault(); });
 
 /* ---------- Vistas ---------- */
 function cabecera(eyebrow, titulo, html){

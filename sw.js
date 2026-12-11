@@ -1,6 +1,6 @@
 // Sinapsis: funciona sin conexión.
 // La página siempre intenta bajarse la versión nueva y, si no hay internet, usa la guardada.
-const CACHE = "sinapsis-v12";
+const CACHE = "sinapsis-v13";
 const BASE = ["./", "index.html", "manifest.json", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "supabase.js"];
 
 self.addEventListener("install", e => {
@@ -18,10 +18,15 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
+  // El aviso de versión nueva va siempre a internet, nunca a la copia guardada.
+  if (url.origin === location.origin && url.pathname.endsWith("version.json")) return;
+
   // La app: primero internet (para recibir actualizaciones), si falla, la copia guardada.
   if (req.mode === "navigate" || (url.origin === location.origin && url.pathname.endsWith(".html"))) {
+    // Pregunta siempre al servidor si hay versión nueva (sin usar la caché del navegador).
+    const fresco = () => fetch(req.url, {cache:"no-cache", credentials:"same-origin"}).then(res => res.redirected || !res.ok ? fetch(req) : res).catch(() => fetch(req));
     e.respondWith(
-      fetch(req).then(res => {
+      fresco().then(res => {
         const copia = res.clone();
         caches.open(CACHE).then(c => c.put("index.html", copia));
         return res;

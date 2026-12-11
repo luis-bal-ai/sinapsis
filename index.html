@@ -638,20 +638,49 @@ nav.tabs button.on{color:var(--accent);background:var(--accent-soft)}
 .fin-ex-fecha{font-size:12px;color:var(--ink-3)}
 .fin-ex .bar{width:100%}
 .fin-ex-cnt{font-size:11px;color:var(--ink-3)}
-.fin-dot{flex:none;width:9px;height:9px;border-radius:50%;margin-top:7px}
-.fin-as{font-weight:700}
-.fin-row .iconbtn{flex:none;width:34px;height:34px;background:transparent;color:var(--ink-3)}
-.fin-row.arr{opacity:.4}
-.fin-row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.fin-fantasma{position:fixed;z-index:80;pointer-events:none;background:var(--surface);border-radius:14px;box-shadow:0 14px 34px -10px rgba(0,0,0,.35);padding:0 10px;opacity:.95;transform:scale(1.03);border-top:0}
-.fin-day.hoy{outline:2px solid var(--accent);outline-offset:-2px}
-.fin-day.pasado{opacity:.75}
+.fin-semana{display:flex;flex-direction:column;gap:10px}
+.fin-sem-tit{margin:6px 0 0;font-family:var(--f-display);font-size:20px;font-weight:800;letter-spacing:-.01em}
+.fin-grid{display:grid;gap:10px}
+.fin-day{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.fin-cab{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--surface-2);font-size:14px}
+.fin-cab b{flex:1;min-width:0}
+.fin-cab>span:last-child{font-size:12px;font-weight:700;color:var(--ink-3)}
+.fin-hoy-tag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--accent);color:var(--on-accent,#fff);vertical-align:1px}
+.fin-exam-tag{font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:99px;background:#F7B8B0;color:#5a1f1a}
+.fin-cuerpo{display:flex;flex-direction:column;gap:7px;padding:10px 12px 12px}
+.fin-hoy .fin-cuerpo{padding:0}
+.fin-fila{display:grid;grid-template-columns:84px 1fr;gap:8px;align-items:start}
+.fin-estudio{border-top:1.5px dashed var(--line);padding-top:9px;margin-top:2px}
+.fin-et{font-size:12px;color:var(--ink-3);padding-top:6px}
+.fin-et.b{font-weight:800;color:var(--ink-2,var(--ink))}
+.fin-chips{display:flex;flex-wrap:wrap;gap:6px}
+.fin-chip{display:inline-flex;align-items:center;gap:5px;border-radius:9px;background:var(--c);color:#2b2230;font-size:13px;font-weight:600;line-height:1.2;padding:5px 9px;border:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.fin-chip i{display:none;width:13px;height:13px}
+.fin-chip i svg{width:100%;height:100%}
+.fin-chip.rep{cursor:pointer}
+.fin-chip.ok{background:color-mix(in srgb,var(--c) 30%,var(--surface));color:var(--ink-3);text-decoration:line-through}
+.fin-chip.ok i{display:inline-block;color:var(--ink-3)}
+.fin-chip.fin-est{padding:0;gap:0;overflow:hidden}
+.fin-chip.fin-est.total{box-shadow:inset 0 0 0 2px color-mix(in srgb,#2b2230 30%,transparent)}
+.fin-ck{display:grid;place-items:center;width:30px;align-self:stretch;border:0;background:color-mix(in srgb,#fff 35%,transparent);color:#2b2230;padding:0}
+.fin-ck i{display:block;width:16px;height:16px;border-radius:50%;border:2px solid #2b2230;opacity:.6}
+.fin-ck i svg{display:none}
+.fin-chip.ok .fin-ck i{border:0;opacity:1;width:16px;height:16px}
+.fin-chip.ok .fin-ck i svg{display:block}
+.fin-lb{border:0;background:transparent;color:inherit;font:inherit;text-decoration:inherit;padding:6px 10px 6px 8px;text-align:left;cursor:pointer}
+.fin-chip.arr{opacity:.4}
+.fin-libre{font-size:14px;font-weight:700;color:var(--ink-3);padding:4px 0}
+.fin-day.libre .fin-cab{background:transparent}
+.fin-solo{font-size:12.5px;color:var(--ink-3)}
+.fin-solo.b{font-weight:700}
+.fin-vis{font-size:12.5px;padding:6px 10px;border-radius:9px;background:color-mix(in srgb,var(--c) 25%,var(--surface))}
+.fin-leyenda{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fin-leyenda p{flex-basis:100%;margin:2px 0 0;font-size:12px;color:var(--ink-3)}
+.fin-atr .fin-chips{margin-top:2px}
+.fin-fantasma{position:fixed;z-index:80;pointer-events:none;box-shadow:0 14px 34px -10px rgba(0,0,0,.35);opacity:.95;transform:scale(1.04);width:auto!important}
+.fin-day.hoy{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow)}
+.fin-day.pasado{opacity:.7}
 .fin-day.soltar{outline:2px dashed var(--accent);outline-offset:-2px;background:var(--accent-soft)}
-.fin-carga{height:4px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:-6px}
-.fin-carga i{display:block;height:100%;background:var(--lilac);border-radius:99px}
-.fin-carga.mucho i{background:var(--late)}
-.fin-exday{font-weight:700;font-size:14px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--c) 18%,var(--surface));border-left:4px solid var(--c)}
-.fin-vacio{font-size:13px;color:var(--ink-3)}
 .fin-resumen{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700}
 .fin-bar{width:100%;margin-top:-6px}
 .fin-aviso{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:12px;background:var(--accent-soft);font-size:14px}
@@ -663,7 +692,8 @@ nav.tabs button.on{color:var(--accent);background:var(--accent-soft)}
 .fin-dbtn i{position:absolute;left:0;bottom:0;height:3px;background:var(--lilac)}
 .fin-dbtn.on{border-color:var(--accent);background:var(--accent-soft)}
 .fin-dbtn:not(:disabled):hover{border-color:var(--accent)}
-@media (min-width:1024px){.fin-exams{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}.fin-ex{width:auto}}
+@media (min-width:700px){.fin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1024px){.fin-exams{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}.fin-ex{width:auto}.fin-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 
 <div class="app" id="app"></div>
@@ -674,7 +704,7 @@ nav.tabs button.on{color:var(--accent);background:var(--accent-soft)}
 /* ============ Personaliza aquí ============ */
 const NOMBRE = "Claudia";
 const WEB = true; // true en la versión publicada fuera de Claude (activa la copia de seguridad)
-const APP_VERSION = "2026-12-11.2"; // cambiar junto con version.json en cada publicación
+const APP_VERSION = "2026-12-12.1"; // cambiar junto con version.json en cada publicación
 // Cuenta y sincronización (Supabase). Pega aquí los datos de tu proyecto:
 // Supabase → Project Settings → API → "Project URL" y la clave "anon public" / "publishable".
 // Si se dejan vacíos, la app funciona como antes: todo se guarda solo en el dispositivo.
@@ -1265,151 +1295,146 @@ function toast(t, s){
   document.body.appendChild(el); clearTimeout(toastT); toastT = setTimeout(()=>el.remove(), 4200);
 }
 
-/* ---------- Finales de enero: plan de estudio ---------- */
-// Temas y minutos de estudio (primera vuelta) que apuntó Claudia.
+/* ---------- Finales de enero: agenda de estudio ----------
+   La agenda es la que preparó Claudia (Agenda_examenes_Goodnotes.pdf): bloques de estudio por día y,
+   de cada bloque, repasos SOLO a las 24 h, a las 48 h y a los 7 días del día en que lo estudia.
+   La víspera de cada examen se reserva para el repaso total de esa asignatura. */
 const FINALES = [
-  {k:"anat", nombre:"Anatomía del Sistema Nervioso", corto:"Anatomía", clave:"anatom", examen:"2027-01-08", color:"#E8789A",
-   temas:[["Tema 1",60],["Tema 2",60],["Tema 3",60],["Tema 4",120],["Tema 5",120],["Tema 6",90],["Tema 7",90],["Tema 8",90],["Tema 9",120],["Tema 10",40],["Tema 11",40],["Tema 12",90]],
-   extra:[["Repasar lóbulos cerebrales, cortezas y áreas",60]]},
-  {k:"hist", nombre:"Historia de la Psicología", corto:"Historia", clave:"historia", examen:"2027-01-11", color:"#E9B949",
-   temas:Array.from({length:12},(_,i)=>[`Tema ${i+1}`,100])},
-  {k:"desa", nombre:"Psicología del Desarrollo", corto:"Desarrollo", clave:"desarrollo", examen:"2027-01-12", color:"#A98BEA",
-   temas:Array.from({length:11},(_,i)=>[`Tema ${i+1}`,60])},
-  {k:"soci", nombre:"Psicología Social", corto:"Social", clave:"social", examen:"2027-01-15", color:"#6FBF8E",
-   nota:"En cada repaso, lee por encima el manual del tema.",
-   temas:[["Tema 1 + artículo",140,"Tema 2 h · artículo 20 min"],["Tema 2 + artículo",140,"Tema 2 h · artículo 20 min"],["Tema 3 + artículo",70,"Tema 1 h · artículo 10 min"],
-          ["Tema 4 + artículo",90,"Tema 1 h 15 min · artículo 15 min"],["Tema 5 + artículo",120,"Tema 1 h 30 min · artículo 30 min"],["Tema 6 + artículo",70,"Tema 1 h · artículo 10 min"],["Tema 7 + artículo",120,"Tema 1 h 40 min · artículo 20 min"]]},
-  {k:"spa", nombre:"Sensación, Percepción y Atención", corto:"Sensación", clave:"sensaci", examen:"2027-01-19", color:"#6FA8E8",
-   temas:[["Tema 1",75],["Tema 2",75],["Tema 3 · Estímulo visual (pdf)",90],["Tema 3 · Percepción visual + objetos y escenas",60],["Tema 3 · Percepción del color",75],
-          ["Tema 3 · Profundidad y tamaño + movimiento",80],["Tema 4",120],["Tema 5",120]]}
+  {k:"anat", nombre:"Anatomía del Sistema Nervioso", corto:"Anatomía", clave:"anatom", examen:"2027-01-08", color:"#F4A6C4"},
+  {k:"hist", nombre:"Historia de la Psicología", corto:"Historia", clave:"historia", examen:"2027-01-11", color:"#F2CF5B"},
+  {k:"desa", nombre:"Psicología del Desarrollo", corto:"Desarrollo", clave:"desarrollo", examen:"2027-01-12", color:"#C3A6F0"},
+  {k:"soci", nombre:"Psicología Social", corto:"Social", clave:"social", examen:"2027-01-15", color:"#9ED9AE", nota:"En cada repaso, lee por encima el manual del tema."},
+  {k:"spa", nombre:"Sensación, Percepción y Atención", corto:"Sensación", clave:"sensaci", examen:"2027-01-19", color:"#9CC8F2"}
 ];
 const FIN_INICIO = "2026-12-12";
-// Minutos disponibles cada día (el resto del día es para descansar).
-function finCapacidad(d){
-  const fijos = {"2026-12-24":120,"2026-12-25":0,"2026-12-31":120,"2027-01-01":0,"2027-01-06":150,
-    "2027-01-08":150,"2027-01-11":150,"2027-01-12":150,"2027-01-15":150,"2027-01-19":0};
-  if (d in fijos) return fijos[d];
-  if (d < "2026-12-20") return 210;   // aún hay clase
-  return 270;                          // vacaciones: 4 h 30 min
-}
-const r5 = m => Math.max(5, Math.round(m/5)*5);
-// Todas las sesiones, con su ventana (desde / hasta) para el reparto.
-function finSesiones(){
-  const out = [];
-  FINALES.forEach((S, si) => {
-    const limite1 = isoAdd(S.examen, -5) < "2027-01-04" ? isoAdd(S.examen, -5) : "2027-01-04"; // primera vuelta, antes de los exámenes
-    const limite2 = isoAdd(S.examen, -4);                                // segunda vuelta
-    const finalDesde = isoAdd(S.examen, -3);                             // repaso final: los últimos días
-    S.temas.forEach(([t, m, det], i) => {
-      out.push({id:`${S.k}-${i}-e`, s:S.k, si, i, tipo:"e", t, det, min:m, hasta:limite1});
-      out.push({id:`${S.k}-${i}-r`, s:S.k, si, i, tipo:"r", t, min:r5(Math.max(15, m*0.4)), hasta:limite2, tras:`${S.k}-${i}-e`});
-      out.push({id:`${S.k}-${i}-f`, s:S.k, si, i, tipo:"f", t, min:r5(Math.max(10, m*0.25)), desde:finalDesde, hasta:isoAdd(S.examen, -1), tras:`${S.k}-${i}-r`});
-    });
-    const finalDesde2 = finalDesde;
-    (S.extra||[]).forEach(([t, m], j) => out.push({id:`${S.k}-x${j}`, s:S.k, si, i:100+j, tipo:"x", t, min:m, desde:finalDesde2, hasta:isoAdd(S.examen, -1)}));
-    out.push({id:`${S.k}-g`, s:S.k, si, i:200, tipo:"g", t:"Repaso general y preguntas de otros años", min:60, desde:isoAdd(S.examen, -1), hasta:isoAdd(S.examen, -1)});
-  });
-  return out;
-}
-function isoAdd(s, n){ const [y,m,d] = s.split("-").map(Number); const x = new Date(y, m-1, d+n); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`; }
-// Reparto fijo (siempre sale igual): cada día, lo que antes vence; los repasos, al menos 2 días después de estudiar.
-function finRepartir(){
-  const ses = finSesiones(), por = {}, dia = {};
-  ses.forEach(x => por[x.id] = x);
-  const ultimo = FINALES[FINALES.length-1].examen;
-  let pend = ses.slice();
-  for (let d = FIN_INICIO; d < ultimo; d = isoAdd(d, 1)) {
-    const cap = finCapacidad(d); let usado = 0;
-    if (!cap) continue;
-    // Los dos días antes de un examen, esa asignatura va primero.
-    const vispera = FINALES.find(S => isoAdd(S.examen, -1) === d), antes = FINALES.find(S => isoAdd(S.examen, -2) === d);
-    const prio = x => (vispera && x.s === vispera.k) || (antes && x.s === antes.k) ? 0 : 1;
-    const listos = pend.filter(x => (!x.desde || x.desde <= d) && (!x.tras || (dia[x.tras] && isoAdd(dia[x.tras], 2) <= d)))
-      .sort((a,b) => prio(a)-prio(b) || a.hasta.localeCompare(b.hasta) || a.si-b.si || a.i-b.i);
-    const saltada = new Set(); // dentro de una asignatura, los temas van en orden
-    for (const x of listos) {
-      const grupo = x.s + x.tipo;
-      if (saltada.has(grupo)) continue;
-      if (usado && usado + x.min > cap + 15) { saltada.add(grupo); continue; }
-      dia[x.id] = d; usado += x.min;
-      if (usado >= cap) break;
-    }
-    pend = pend.filter(x => !dia[x.id]);
-  }
-  pend.forEach(x => dia[x.id] = x.hasta);   // por si algo no cupiera
-  return {ses, por, dia, sobran: pend.map(x=>x.id)};
-}
-
-/* Lo que Claudia cambia del plan se guarda en state.finales (se crea al tocar algo por primera vez):
-   hechos: {sesión: día en que la hizo}, mov: {sesión: día al que la ha movido}. El reparto base nunca cambia. */
-const FIN_TIPOS = {e:"Estudiar", r:"Repasar", f:"Repaso final", x:"Repasar", g:"Repaso general", q:"Repaso rápido"};
+// [día, [[asignatura, bloque, minutos, temas de la versión anterior del plan (para conservar lo ya marcado), tipo]]]
+// tipo: "e" = estudio (tiene repasos 24 h / 48 h / 7 días), "x" = tarea sin repasos, "t" = repaso total de la víspera.
+const AGENDA = [
+  ["2026-12-12", [["anat","T1–2",120,[0,1]], ["hist","T1–2",200,[0,1]]]],
+  ["2026-12-13", [["anat","T3–4",180,[2,3]], ["desa","T1–2",120,[0,1]]]],
+  ["2026-12-14", [["anat","T5",120,[4]], ["soci","T3 + artículo",70,[2]]]],
+  ["2026-12-15", [["anat","T6–7",180,[5,6]], ["desa","T3–4",120,[2,3]]]],
+  ["2026-12-16", [["anat","T8",90,[7]], ["hist","T3–4",200,[2,3]]]],
+  ["2026-12-19", [["anat","T9",120,[8]], ["soci","T6 + artículo",70,[5]]]],
+  ["2026-12-20", [["anat","T10–11",80,[9,10]], ["desa","T5–6",120,[4,5]]]],
+  ["2026-12-21", [["anat","T12",90,[11]], ["hist","T5–6",200,[4,5]]]],
+  ["2026-12-22", [["anat","Lóbulos, cortezas y áreas",25,null,"x"]]],
+  ["2026-12-26", [["hist","T7–8",200,[6,7]], ["soci","T4 + artículo",90,[3]], ["anat","Localización en esquemas mudos",20,null,"x"]]],
+  ["2026-12-27", [["hist","T9–10",200,[8,9]], ["desa","T7–8",120,[6,7]]]],
+  ["2026-12-28", [["hist","T11–12",200,[10,11]]]],
+  ["2026-12-29", [["desa","T9–11",180,[8,9,10]], ["anat","Preguntas mezcladas y errores",30,null,"x"]]],
+  ["2027-01-03", [["soci","T1 + artículo",140,[0]], ["spa","T1",75,[0]], ["anat","Mini simulacro de Anatomía",35,null,"x"]]],
+  ["2027-01-04", [["soci","T2 + artículo",140,[1]], ["spa","T2",75,[1]]]],
+  ["2027-01-05", [["spa","T3a",90,[2]], ["soci","T5 + artículo",120,[4]], ["anat","Corregir errores y dibujar vías",35,null,"x"]]],
+  ["2027-01-06", [["soci","T7 + artículo",120,[6]], ["spa","T3b",60,[3]]]],
+  ["2027-01-07", [["anat","Repaso total de Anatomía",240,null,"t"], ["anat","Repaso final de puntos débiles",20,null,"x"]]],
+  ["2027-01-09", [["spa","T3c",75,[4]], ["spa","T3d, T4",200,[5,6]]]],
+  ["2027-01-10", [["hist","Repaso total de Historia",240,null,"t"], ["hist","Línea temporal",20,null,"x"]]],
+  ["2027-01-11", [["desa","Repaso total de Desarrollo",180,null,"t"], ["desa","Hitos y edades",20,null,"x"]]],
+  ["2027-01-13", [["spa","T5",120,[7]]]],
+  ["2027-01-14", [["soci","Repaso total de Social",240,null,"t"], ["soci","Preguntas y artículos",20,null,"x"]]],
+  ["2027-01-18", [["spa","Repaso total de Sensación",240,null,"t"], ["spa","Mini simulacro",25,null,"x"]]]
+];
+const FIN_NOTAS = {"2026-12-24":"Día libre", "2026-12-25":"Día libre", "2026-12-30":"Viaje · solo repaso breve", "2026-12-31":"Viaje · solo repaso breve",
+  "2027-01-01":"Viaje · día libre", "2027-01-02":"Viaje · solo repaso breve"};
+const FIN_LIBRES = new Set(["2026-12-24","2026-12-25","2026-12-30","2026-12-31","2027-01-01","2027-01-02"]);
+const FIN_REPASOS = [["24",1,"24 h primero",0.07], ["48",2,"48 h",0.05], ["7d",7,"7 días",0.06]];
+const FIN_TIPOS = {e:"Estudio", x:"Estudio", t:"Repaso total", q:"Repaso"};
 const FIN_FIN = FINALES[FINALES.length-1].examen;
 const FIN_RATON = matchMedia("(hover:hover) and (pointer:fine)").matches; // ordenador: arrastrar normal; móvil y tablet: mantener pulsado
+function isoAdd(s, n){ const [y,m,d] = s.split("-").map(Number); const x = new Date(y, m-1, d+n); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`; }
+const finS = k => FINALES.find(S => S.k === k);
+// La víspera de cada examen es solo para esa asignatura.
+const finVispera = d => FINALES.find(S => isoAdd(S.examen, -1) === d);
+const finExamenDe = d => FINALES.find(S => S.examen === d);
+// Minutos que da de sí un día al recolocar cosas (los días libres y de viaje no cuentan).
+function finCapacidad(d){ if (FIN_LIBRES.has(d)) return 0; if (finExamenDe(d)) return 90; return 330; }
 let finBase = null;
-const finPlan = () => finBase || (finBase = finRepartir());
+function finPlan(){
+  if (finBase) return finBase;
+  const ses = [], por = {}, dia = {};
+  AGENDA.forEach(([d, bloques]) => bloques.forEach(([k, t, min, viejos, tipo = "e"]) => {
+    const id = `${k}:${t}`.replace(/[^a-z0-9:]+/gi, "-");
+    const x = {id, s:k, t, min, tipo, base:d, viejos:(viejos||[]).map(i => `${k}-${i}-e`), orden:ses.length};
+    ses.push(x); por[id] = x; dia[id] = d;
+  }));
+  return finBase = {ses, por, dia};
+}
 const finDatos = () => state.finales || {hechos:{}, mov:{}};
 function finW(){ state.finales = state.finales || {hechos:{}, mov:{}}; state.finales.hechos = state.finales.hechos || {}; state.finales.mov = state.finales.mov || {}; return state.finales; }
-// Lo que estudia un día le sale como repaso rápido al día siguiente, al otro y a la semana (hasta la víspera del examen).
+// Hecho: marcado en esta agenda, o (para no perder nada) todos sus temas marcados en el plan anterior.
+function finHechoEn(id){
+  const H = finDatos().hechos || {}; if (H[id]) return H[id];
+  const x = finPlan().por[id];
+  if (x && x.viejos.length && x.viejos.every(v => H[v])) return x.viejos.map(v => H[v]).sort().pop();
+  return null;
+}
+const finHecha = id => !!finHechoEn(id);
+// Repasos: a las 24 h, 48 h y 7 días del día en que se estudia (o del día previsto si aún no lo ha hecho).
+// Si caen en la víspera de otra asignatura pasan al día siguiente; si llegan al examen, ya no salen.
 function finRapidos(){
-  const H = finDatos().hechos || {}, out = [];
+  const out = [], mov = finDatos().mov || {};
   finPlan().ses.forEach(x => {
-    if (x.tipo !== "e" || !H[x.id]) return;
-    const S = finS(x.s);
-    [1, 2, 7].forEach(k => { const d = isoAdd(H[x.id], k); if (d >= S.examen) return;
-      out.push({id:`${x.id}-q${k}`, s:x.s, si:x.si, i:x.i, tipo:"q", k, t:x.t, min:r5(Math.min(20, Math.max(10, x.min*0.15))), base:d}); });
+    if (x.tipo !== "e") return;
+    const S = finS(x.s), d0 = finHechoEn(x.id) || mov[x.id] || x.base;
+    FIN_REPASOS.forEach(([k, n, , p]) => {
+      let d = isoAdd(d0, n);
+      while (finVispera(d) && finVispera(d).k !== x.s) d = isoAdd(d, 1);
+      if (d >= S.examen) return;
+      out.push({id:`${x.id}~${k}`, s:x.s, t:x.t, tipo:"q", k, min:Math.max(2, Math.round(x.min*p)), base:d, estudio:x.id});
+    });
   });
   return out;
 }
-// Se calcula una vez por cada cambio de Claudia (no en cada día que se pinta).
 let finMemo = {clave:null};
 function finIndice(){
   const clave = JSON.stringify(state.finales || null);
   if (finMemo.clave === clave && finMemo.state === state) return finMemo;
-  const rap = finRapidos(), todas = finPlan().ses.concat(rap), porRap = {}, porDia = {};
+  const rap = finRapidos(), porRap = {}, porDia = {}, mov = finDatos().mov || {};
   rap.forEach(x => porRap[x.id] = x);
-  const mov = (state.finales || {}).mov || {};
-  todas.forEach(x => { const d = mov[x.id] || finPlan().dia[x.id] || x.base; (porDia[d] = porDia[d] || []).push(x); });
-  Object.values(porDia).forEach(l => l.sort((a,b) => (a.tipo==="q"?0:1) - (b.tipo==="q"?0:1)));
-  return finMemo = {clave, state, todas, porRap, porDia};
+  finPlan().ses.concat(rap).forEach(x => { const d = mov[x.id] || x.base; (porDia[d] = porDia[d] || []).push(x); });
+  return finMemo = {clave, state, porRap, porDia};
 }
-const finTodas = () => finIndice().todas;
 const finPor = id => finPlan().por[id] || finIndice().porRap[id];
-const finBaseDia = id => finPlan().dia[id] || (finPor(id) || {}).base;
+const finBaseDia = id => (finPor(id) || {}).base;
 const finDia = id => (finDatos().mov||{})[id] || finBaseDia(id);
-const finHecha = id => !!(finDatos().hechos||{})[id];
+const finDe = d => (finIndice().porDia[d] || []).slice();
+const finCarga = d => finDe(d).reduce((t,x) => t + x.min, 0);
 let finAsigMemo = {};
-const finAsigS = S => { const n = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const finAsigS = S => { const n = t => String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
   const k = S.k + "|" + state.asignaturas.map(a => a.id + a.nombre).join("|");
   if (!(k in finAsigMemo)) finAsigMemo[k] = (state.asignaturas.find(a => n(a.nombre).includes(S.clave)) || {}).id;
   return state.asignaturas.find(a => a.id === finAsigMemo[k]); };
-const finS = k => FINALES.find(S => S.k === k);
-const finColor = S => (finAsigS(S) || {}).color || S.color;
+const finColor = S => S.color;   // los colores pastel de la agenda
 const finMin = m => m >= 60 ? `${Math.floor(m/60)} h${m%60 ? ` ${m%60} min` : ""}` : `${m} min`;
 const finActivo = () => hoy() <= FIN_FIN;
-// Sesiones de un día (las de asignaturas cuyo examen ya pasó dejan de contar como pendientes).
-const finDe = d => (finIndice().porDia[d] || []).slice();
-const finCarga = d => finDe(d).reduce((t,x) => t + x.min, 0);
 const finCaducada = x => finS(x.s).examen <= hoy();
+const finEtiqueta = x => x.tipo === "e" || x.tipo === "q" ? `${finS(x.s).corto} ${x.t}` : x.t;
 const finAtrasadas = () => finPlan().ses.filter(x => !finHecha(x.id) && finDia(x.id) < hoy() && !finCaducada(x));
 function finProgreso(k){
   const ses = finPlan().ses.filter(x => !k || x.s === k);
   const total = ses.reduce((t,x)=>t+x.min,0), hecho = ses.filter(x=>finHecha(x.id)).reduce((t,x)=>t+x.min,0);
-  const previsto = ses.filter(x => finPlan().dia[x.id] < hoy()).reduce((t,x)=>t+x.min,0);
+  const previsto = ses.filter(x => x.base < hoy()).reduce((t,x)=>t+x.min,0);
   return {total, hecho, previsto, pct: total ? hecho/total : 0};
 }
-// El mejor día libre para una sesión: el menos cargado (en proporción a lo que da de sí) antes de su examen.
-function finHueco(x, desde, cargaExtra){
-  const lim = isoAdd(finS(x.s).examen, -1); let mejor = null, pm = Infinity;
-  for (let d = desde; d <= lim; d = isoAdd(d, 1)) {
-    const cap = finCapacidad(d); if (!cap) continue;
-    const p = (finCarga(d) + (cargaExtra[d]||0) + x.min) / cap;
+// ¿Se puede poner esta sesión este día?
+function finPermitido(x, d){
+  if (d < hoy() || d >= finS(x.s).examen) return false;
+  const v = finVispera(d); return !v || v.k === x.s;
+}
+// El mejor día para recolocar algo: el menos cargado antes de su examen (sin días libres ni vísperas de otras).
+function finHueco(x, desde, extra){
+  let mejor = null, pm = Infinity;
+  for (let d = desde; d < finS(x.s).examen; d = isoAdd(d, 1)) {
+    const cap = finCapacidad(d); if (!cap || !finPermitido(x, d)) continue;
+    const p = (finCarga(d) + (extra[d]||0) + x.min) / cap;
     if (p < pm - 0.05) { pm = p; mejor = d; }
   }
-  return mejor || (lim >= desde ? lim : null);
+  return mejor;
 }
 function finRepartirLista(lista, desde){
   const extra = {}; let n = 0;
-  lista.sort((a,b) => finS(a.s).examen.localeCompare(finS(b.s).examen) || a.i - b.i).forEach(x => {
+  lista.sort((a,b) => finS(a.s).examen.localeCompare(finS(b.s).examen) || a.orden - b.orden).forEach(x => {
     const d = finHueco(x, desde, extra); if (!d) return;
     extra[d] = (extra[d]||0) + x.min; finMover(x.id, d, true); n++;
   });
@@ -1421,104 +1446,113 @@ function finMover(id, d, sinGuardar){
   if (!sinGuardar) commit();
 }
 function finMarcar(id){
-  const F = finW(), d = finDia(id);
-  if (F.hechos[id]) delete F.hechos[id]; else F.hechos[id] = hoy();
-  const ahora = !!F.hechos[id];
+  const F = finW(), x = finPor(id); if (!x) return;
+  if (finHecha(id)) { delete F.hechos[id]; x.viejos && x.viejos.forEach(v => delete F.hechos[v]); }
+  else F.hechos[id] = hoy();
+  const ahora = finHecha(id), d = finDia(id);
   commit();
   if (!ahora) return;
-  const x = finPor(id), S = finS(x.s);
-  if (x.tipo === "e") toast("¡Tema estudiado!", "Te saldrá un repaso rápido mañana, pasado y dentro de una semana para que no se te olvide.");
-  const delDia = finDe(d).filter(s => !finCaducada(s) || d >= hoy());
-  if (finProgreso(S.k).pct >= 1) { confeti(true); toast(`¡${S.corto} preparada!`, "Has hecho todo el plan de esta asignatura. A por el examen."); }
-  else if (d === hoy() && delDia.every(s => finHecha(s.id))) { confeti(true); toast("¡Plan de hoy terminado!", MENSAJES_LUIS[Math.floor(Math.random()*MENSAJES_LUIS.length)]); }
+  const S = finS(x.s);
+  if (x.tipo === "e") toast(`¡${finEtiqueta(x)} estudiado!`, "Te saldrá para repasar a las 24 h, a las 48 h y a los 7 días.");
+  if (finProgreso(S.k).pct >= 1) { confeti(true); toast(`¡${S.corto} preparada!`, "Has hecho todo lo de esta asignatura. A por el examen."); }
+  else if (d === hoy() && finDe(d).every(s => finHecha(s.id))) { confeti(true); toast("¡Todo lo de hoy hecho!", MENSAJES_LUIS[Math.floor(Math.random()*MENSAJES_LUIS.length)]); }
 }
 const finFechaCorta = d => { const t = fmtFecha(d); return t.charAt(0).toUpperCase() + t.slice(1); };
 const finNombreDia = d => d === hoy() ? "Hoy" : d === isoAdd(hoy(), 1) ? "Mañana" : finFechaCorta(d);
+const finDiaLargo = d => { const t = fmtES({weekday:"long", day:"numeric", month:"short"}).format(parse(d)).replace(".", ""); return t.charAt(0).toUpperCase() + t.slice(1); };
 
-function finFila(x, opts = {}){
-  const S = finS(x.s), ok = finHecha(x.id), d = finDia(x.id), tarde = !ok && d < hoy();
-  const meta = [FIN_TIPOS[x.tipo] + (x.tipo === "e" && x.det ? ` (${x.det})` : "") + (x.tipo === "q" ? (x.k === 1 ? " de lo de ayer" : x.k === 2 ? " de lo de anteayer" : " de hace una semana") : ""), finMin(x.min), opts.conDia ? finNombreDia(d) : "", tarde && !opts.conDia ? "atrasada" : ""].filter(Boolean).join(" · ");
-  return `<div class="bj fin-row" ${FIN_RATON ? 'draggable="true"' : ""} data-fin-drag="${x.id}"><div class="todo ${ok?"on":""}" style="--c:${finColor(S)}">
-    <button class="tk" data-a="finHecho" data-id="${x.id}" aria-pressed="${ok}" aria-label="${ok?"Desmarcar":"Marcar como hecha"}"><span class="box">${ICON.check}</span></button>
-    <button class="tt" data-a="finVer" data-id="${x.id}"><span class="fin-dot" style="background:${finColor(S)}" aria-hidden="true"></span><span class="txt">${opts.sinAsig ? "" : `<b class="fin-as">${esc(S.corto)}</b> · `}${esc(x.t)}<small>${esc(meta)}</small></span></button></div>
-    ${ok ? "" : `<button class="iconbtn" data-a="finVer" data-id="${x.id}" title="Mover a otro día" aria-label="Mover ${esc(x.t)} a otro día">${ICON.cal}</button>`}</div>`;
+// Una etiqueta de color como las de la agenda.
+function finChip(x){
+  const S = finS(x.s), ok = finHecha(x.id);
+  if (x.tipo === "q") return `<button class="fin-chip rep ${ok?"ok":""}" style="--c:${finColor(S)}" data-a="finHecho" data-id="${x.id}" aria-pressed="${ok}" title="${ok?"Hecho · toca para desmarcar":"Toca cuando lo hayas repasado"}"><i aria-hidden="true">${ICON.check}</i>${esc(finEtiqueta(x))}</button>`;
+  return `<span class="fin-chip fin-est ${ok?"ok":""} ${x.tipo==="t"?"total":""}" style="--c:${finColor(S)}" data-fin-drag="${x.id}" ${FIN_RATON && !ok ? 'draggable="true"' : ""}>
+    <button class="fin-ck" data-a="finHecho" data-id="${x.id}" aria-pressed="${ok}" aria-label="${ok?"Desmarcar":"Marcar como hecho"}"><i>${ICON.check}</i></button><button class="fin-lb" data-a="finVer" data-id="${x.id}">${esc(finEtiqueta(x))} · ${finMin(x.min)}</button></span>`;
 }
+// Contenido de un día, con el formato de la agenda: repasos (24 h / 48 h / 7 días) y estudio.
+function finCuerpoDia(d){
+  const todas = finDe(d), reps = todas.filter(x => x.tipo === "q"), est = todas.filter(x => x.tipo !== "q").sort((a,b) => (a.tipo==="t"?0:1)-(b.tipo==="t"?0:1) || a.orden-b.orden);
+  const nota = FIN_NOTAS[d], v = finVispera(d);
+  if (!todas.length && nota) return `<div class="fin-libre">${esc(nota)}</div>`;
+  let h = "";
+  if (v) h += `<div class="fin-vis" style="--c:${finColor(v)}">Víspera del examen: hoy solo <b>${esc(v.corto)}</b></div>`;
+  const filas = FIN_REPASOS.map(([k, , etq]) => { const l = reps.filter(x => x.k === k); return l.length ? `<div class="fin-fila"><span class="fin-et ${k==="24"?"b":""}">${etq}</span><div class="fin-chips">${l.map(finChip).join("")}</div></div>` : ""; }).join("");
+  h += filas || `<div class="fin-fila"><span class="fin-et b">Repasos</span><span class="muted">—</span></div>`;
+  if (est.length) h += `<div class="fin-fila fin-estudio"><span class="fin-et">Estudio</span><div class="fin-chips">${est.map(finChip).join("")}</div></div>`;
+  else if (!finExamenDe(d) || reps.length) h += `<div class="fin-solo ${nota?"b":""}">${esc(nota || "Solo repasos · resto del día libre")}</div>`;
+  return h;
+}
+function finTarjetaDia(d){
+  const ex = finExamenDe(d), carga = finCarga(d), libre = !finDe(d).length && FIN_NOTAS[d];
+  return `<section class="fin-day ${d===hoy()?"hoy":""} ${d<hoy()?"pasado":""} ${libre?"libre":""} ${FIN_LIBRES.has(d)&&!libre?"viaje":""}" data-fin-dia="${d}">
+    <div class="fin-cab"><b>${esc(finDiaLargo(d))}${d===hoy()?' <span class="fin-hoy-tag">Hoy</span>':""}</b>${ex?`<span class="fin-exam-tag">Examen · ${esc(ex.corto)}</span>`:""}<span>${carga ? finMin(carga) : ""}</span></div>
+    <div class="fin-cuerpo">${finCuerpoDia(d)}</div></section>`;
+}
+const finLeyenda = () => `<div class="fin-leyenda">${FINALES.map(S => `<span class="fin-chip" style="--c:${finColor(S)}">${esc(S.k==="spa" ? S.nombre : S.corto)}</span>`).join("")}
+  <p>Sensación T3a: estímulo visual (PDF) · T3b: objetos y escenas · T3c: color · T3d: profundidad, tamaño y movimiento.</p></div>`;
 // Tarjeta en la pestaña Hoy.
 function bloqueFinalesHoy(){
   if (!finActivo()) return "";
   const d = hoy() < FIN_INICIO ? FIN_INICIO : hoy(), ses = finDe(d), atr = finAtrasadas();
-  const examen = FINALES.find(S => S.examen === hoy());
   const pend = ses.filter(x => !finHecha(x.id)), min = ses.reduce((t,x)=>t+x.min,0), minP = pend.reduce((t,x)=>t+x.min,0);
-  let h = `<section class="card fin-hoy"><div class="sec-head"><h2>Finales · ${d === hoy() ? "hoy" : "mañana empiezas"}</h2><button class="btn ghost" data-a="irFinales" style="padding:0">Ver plan →</button></div>`;
-  if (examen) h += `<div class="fin-examen">Hoy tienes el examen de <b>${esc(examen.corto)}</b>. ¡Mucha suerte, lo llevas preparado! ❤</div>`;
-  if (atr.length) h += `<div class="fin-aviso"><span>${atr.length === 1 ? "Tienes 1 sesión atrasada" : `Tienes ${atr.length} sesiones atrasadas`}. No pasa nada: la app te las coloca en los días con más hueco.</span>
-    <div class="actions"><button class="btn primary" data-a="finRepartir">Recolocarlas</button><button class="btn" data-a="irFinales">Verlas</button></div></div>`;
-  if (ses.length) {
-    h += `<div class="fin-resumen"><span>${pend.length ? `${finMin(minP)} por hacer` : "¡Todo hecho!"}</span><span class="muted small">${ses.length - pend.length} de ${ses.length} · ${finMin(min)}</span></div>
-      <div class="bar fin-bar"><i style="width:${min ? Math.round((min-minP)/min*100) : 0}%"></i></div>
-      <div class="todos">${ses.map(x => finFila(x)).join("")}</div>`;
-    if (d === hoy() && pend.length) h += `<div class="actions"><button class="btn" data-a="finEmpezar" data-id="${pend[0].id}">${ICON.clock || ""}Empezar con Pomodoro</button><button class="btn ghost" data-a="finHoyNo">Hoy no puedo</button></div>`;
-  } else h += `<div class="empty">${examen ? "Hoy no hay nada más en el plan." : "Hoy no hay nada en el plan. ¡Descansa!"}</div>`;
+  const ex = finExamenDe(d), estP = pend.filter(x => x.tipo !== "q");
+  let h = `<section class="card fin-hoy"><div class="sec-head"><h2>Finales · ${d === hoy() ? "hoy" : "mañana empiezas"}</h2><button class="btn ghost" data-a="irFinales" style="padding:0">Ver agenda →</button></div>`;
+  if (ex && d === hoy()) h += `<div class="fin-examen">Hoy tienes el examen de <b>${esc(ex.corto)}</b>. ¡Mucha suerte, lo llevas preparado! ❤</div>`;
+  if (atr.length) h += `<div class="fin-aviso"><span>${atr.length === 1 ? "Tienes 1 bloque atrasado" : `Tienes ${atr.length} bloques atrasados`}. No pasa nada: la app los coloca en los días con más hueco antes de su examen.</span>
+    <div class="actions"><button class="btn primary" data-a="finRepartir">Recolocarlos</button><button class="btn" data-a="irFinales">Verlos</button></div></div>`;
+  if (ses.length) h += `<div class="fin-resumen"><span>${pend.length ? `${finMin(minP)} por hacer` : "¡Todo hecho!"}</span><span class="muted small">${finMin(min)} en total</span></div>
+      <div class="bar fin-bar"><i style="width:${min ? Math.round((min-minP)/min*100) : 0}%"></i></div>`;
+  h += `<div class="fin-cuerpo">${finCuerpoDia(d)}</div>`;
+  if (d === hoy() && estP.length) h += `<div class="actions"><button class="btn" data-a="finEmpezar" data-id="${estP[0].id}">Empezar con Pomodoro</button><button class="btn ghost" data-a="finHoyNo">Hoy no puedo</button></div>`;
   return h + `</section>`;
 }
-// Vista completa (Uni → Finales).
+// Vista completa (Uni → Finales): semana a semana, como la agenda.
 function vistaFinales(){
-  const P = finProgreso(), atr = finAtrasadas();
-  const dif = P.hecho - P.previsto;
+  const P = finProgreso(), atr = finAtrasadas(), dif = P.hecho - P.previsto;
   const estado = hoy() < FIN_INICIO ? "Empiezas mañana" : Math.abs(dif) < 30 ? "Vas al día" : dif > 0 ? `Vas ${finMin(Math.round(dif/5)*5)} adelantada` : `Te faltan ${finMin(Math.round(-dif/5)*5)} para ir al día`;
-  let h = `<section class="fin-hero"><div><div class="eyebrow">Finales de enero</div><h3>${Math.round(P.pct*100)}<small>%</small></h3>
+  let h = `<section class="fin-hero"><div><div class="eyebrow">Agenda de exámenes · enero 2027</div><h3>${Math.round(P.pct*100)}<small>%</small></h3>
       <div class="fin-sub">${finMin(Math.round(P.hecho/5)*5)} de ${finMin(Math.round(P.total/5)*5)} de estudio</div></div>
       <div class="fin-estado ${dif < -30 && hoy() >= FIN_INICIO ? "atras" : ""}">${esc(estado)}</div>
       <div class="bar"><i style="width:${Math.round(P.pct*100)}%"></i></div></section>`;
-  h += `<div class="fin-exams">${FINALES.map(S => { const p = finProgreso(S.k), n = diasHasta(S.examen), c = finColor(S);
-      const cnt = t => { const s = finPlan().ses.filter(x => x.s === S.k && x.tipo === t); return `${s.filter(x=>finHecha(x.id)).length}/${s.length}`; };
-      return `<button class="fin-ex ${ui.finAsig===S.k?"on":""} ${n<0?"pasado":""}" style="--c:${c}" data-a="finFiltro" data-id="${S.k}">
+  h += `<div class="fin-exams">${FINALES.map(S => { const p = finProgreso(S.k), n = diasHasta(S.examen), b = finPlan().ses.filter(x => x.s === S.k);
+      return `<div class="fin-ex ${n<0?"pasado":""}" style="--c:${finColor(S)}">
         <span class="fin-ex-top"><b>${esc(S.corto)}</b><span>${n < 0 ? "Hecho ✓" : n === 0 ? "¡Hoy!" : n === 1 ? "Mañana" : `${n} días`}</span></span>
         <span class="fin-ex-fecha">${esc(finFechaCorta(S.examen))}</span>
-        <span class="bar"><i style="width:${Math.round(p.pct*100)}%;background:${c}"></i></span>
-        <span class="fin-ex-cnt">Estudio ${cnt("e")} · Repaso ${cnt("r")} · Final ${cnt("f")}</span></button>`; }).join("")}</div>`;
-  if (atr.length) h += `<section class="card fin-atr"><div class="sec-head"><h2>Atrasadas</h2><span class="muted small">${atr.length}</span></div>
-    <p class="muted small" style="margin:-4px 0 0">Lo que no te dio tiempo. Pulsa «Recolocar» y la app las pone en los días con más hueco antes de su examen, o muévelas tú.</p>
-    <div class="todos">${atr.map(x => finFila(x, {conDia:true})).join("")}</div>
+        <span class="bar"><i style="width:${Math.round(p.pct*100)}%;background:${finColor(S)}"></i></span>
+        <span class="fin-ex-cnt">${b.filter(x=>finHecha(x.id)).length} de ${b.length} bloques</span></div>`; }).join("")}</div>`;
+  if (atr.length) h += `<section class="card fin-atr"><div class="sec-head"><h2>Atrasados</h2><span class="muted small">${atr.length}</span></div>
+    <p class="muted small" style="margin:-4px 0 0">Lo que no te dio tiempo. Pulsa «Recolocar» y la app los pone en los días con más hueco antes de su examen, o arrástralos tú.</p>
+    <div class="fin-chips">${atr.map(finChip).join("")}</div>
     <div class="actions"><button class="btn primary" data-a="finRepartir">Recolocar</button></div></section>`;
-  if (ui.finAsig) h += `<div class="actions" style="margin-top:-6px"><button class="btn ghost" data-a="finFiltro" data-id="">← Ver todas las asignaturas</button></div>`;
-  const desde = hoy() < FIN_INICIO ? FIN_INICIO : hoy();
-  // Por defecto, las próximas dos semanas (más rápido y más fácil de leer); el resto, con un botón.
-  const hastaVer = ui.finTodo || ui.finAsig ? FIN_FIN : isoAdd(desde, 13);
-  const dias = []; for (let d = ui.finPasados ? FIN_INICIO : desde; d <= (hastaVer < FIN_FIN ? hastaVer : FIN_FIN); d = isoAdd(d, 1)) dias.push(d);
-  if (hoy() > FIN_INICIO) h += `<button class="btn ghost" data-a="finPasados" style="align-self:flex-start;margin:-6px 0">${ui.finPasados ? "Ocultar días anteriores" : "Ver días anteriores"}</button>`;
-  h += dias.map(d => {
-    const todas = finDe(d), ses = todas.filter(x => !ui.finAsig || x.s === ui.finAsig), exs = FINALES.filter(S => S.examen === d);
-    const carga = todas.reduce((t,x)=>t+x.min,0), cap = finCapacidad(d), pas = d < hoy();
-    if (!ses.length && !exs.length && (ui.finAsig || pas)) return "";
-    return `<section class="card fin-day ${d===hoy()?"hoy":""} ${pas?"pasado":""}" data-fin-dia="${d}">
-      <div class="sec-head"><h2>${esc(finNombreDia(d))}${d===hoy()||d===isoAdd(hoy(),1) ? ` <span class="muted small" style="font-weight:600">${esc(finFechaCorta(d))}</span>` : ""}</h2>
-        <span class="muted small">${carga ? finMin(carga) : cap ? "Libre" : "Descanso"}</span></div>
-      ${cap && carga ? `<div class="fin-carga ${carga > cap + 30 ? "mucho" : ""}"><i style="width:${Math.min(100, Math.round(carga/cap*100))}%"></i></div>` : ""}
-      ${exs.map(S => `<div class="fin-exday" style="--c:${finColor(S)}">🎓 Examen de ${esc(S.nombre)}</div>`).join("")}
-      ${ses.length ? `<div class="todos">${ses.map(x => finFila(x)).join("")}</div>` : (exs.length ? "" : `<div class="fin-vacio">${cap ? "Sin nada: buen día para ponerte al día o descansar." : "Día de descanso. Disfrútalo."}</div>`)}
-    </section>`; }).join("");
-  if (hastaVer < FIN_FIN) h += `<button class="btn" data-a="finTodo" style="align-self:center">Ver todos los días hasta el ${esc(fmtFecha(FIN_FIN))}</button>`;
-  h += `<p class="muted small" style="margin:0">Cada tema tiene tres pasadas: <b>estudiar</b>, <b>repasar</b> (al menos dos días después) y un <b>repaso final</b> los días antes del examen. Además, cuando marcas un tema como estudiado, te sale un <b>repaso rápido</b> al día siguiente, al otro y a la semana. Toca la casilla al terminar. Para adelantar o retrasar una sesión, ${matchMedia("(hover:hover) and (pointer:fine)").matches ? "arrástrala" : "mantenla pulsada y arrástrala"} a otro día, o toca su calendario.</p>`;
+  h += finLeyenda();
+  // Semanas como en la agenda: 12–18 dic, 19–25 dic…
+  const semanas = []; for (let d = FIN_INICIO; d <= FIN_FIN; d = isoAdd(d, 7)) semanas.push(d);
+  const actual = semanas.filter(s => s <= hoy()).pop() || FIN_INICIO;
+  if (actual > FIN_INICIO) h += `<button class="btn ghost" data-a="finPasados" style="align-self:flex-start;margin:-6px 0">${ui.finPasados ? "Ocultar semanas anteriores" : "Ver semanas anteriores"}</button>`;
+  h += semanas.filter(s => ui.finPasados || s >= actual).map(s => {
+    const fin = isoAdd(s, 6) < FIN_FIN ? isoAdd(s, 6) : FIN_FIN, dias = []; for (let d = s; d <= fin; d = isoAdd(d, 1)) dias.push(d);
+    const t1 = parse(s), t2 = parse(fin), mes = dt => fmtES({month:"short"}).format(dt).replace(".", "");
+    const tit = t1.getMonth() === t2.getMonth() ? `${t1.getDate()}–${t2.getDate()} ${mes(t2)}.` : `${t1.getDate()} ${mes(t1)}. – ${t2.getDate()} ${mes(t2)}.`;
+    return `<div class="fin-semana"><h2 class="fin-sem-tit">${esc(tit)}</h2><div class="fin-grid">${dias.map(finTarjetaDia).join("")}</div></div>`; }).join("");
+  h += `<p class="muted small" style="margin:0">Cada bloque que estudias te sale para repasar a las 24 h, a las 48 h y a los 7 días. La víspera de cada examen es solo para el repaso total de esa asignatura. Toca un repaso cuando lo hagas; en el estudio, toca el círculo al terminar o el nombre para más opciones. Para adelantar o retrasar un bloque, ${FIN_RATON ? "arrástralo" : "mantenlo pulsado y arrástralo"} a otro día.</p>`;
   return h;
 }
-// Hoja de una sesión: hecha, Pomodoro y mover de día.
+// Hoja de un bloque: hecho, Pomodoro y mover de día.
 function finVer(id){
   const x = finPor(id); if (!x) return;
-  const S = finS(x.s), d = finDia(id), ok = finHecha(id), base = finBaseDia(id), lim = isoAdd(S.examen, -1);
-  const opciones = []; for (let k = hoy() < FIN_INICIO ? FIN_INICIO : hoy(); k <= lim && opciones.length < 21; k = isoAdd(k, 1)) opciones.push(k);
+  const S = finS(x.s), d = finDia(id), ok = finHecha(id), base = finBaseDia(id);
+  const opciones = []; for (let k = hoy() < FIN_INICIO ? FIN_INICIO : hoy(); k < S.examen && opciones.length < 28; k = isoAdd(k, 1)) opciones.push(k);
+  const reps = x.tipo === "e" ? finRapidos().filter(r => r.estudio === id) : [];
   abrir(`<div class="detail-head"><span style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-3)"><span style="width:9px;height:9px;border-radius:50%;background:${finColor(S)};display:inline-block"></span>${esc(S.nombre)} · examen ${esc(fmtFecha(S.examen))}</span>
-    <h2>${esc(FIN_TIPOS[x.tipo])}: ${esc(x.t)}</h2><span class="when ${ok?"ok":d<hoy()?"late":"soon"}" style="text-align:left">${esc(finNombreDia(d))} · ${finMin(x.min)}${ok?" · Hecha ✓":""}</span></div>
-    ${x.det ? `<div class="notes">${esc(x.det)}</div>` : ""}
-    ${x.tipo === "q" ? `<div class="pace">Repaso rápido de lo que estudiaste ${x.k === 1 ? "ayer" : x.k === 2 ? "anteayer" : "hace una semana"}: relee tus esquemas y intenta explicarlo sin mirar.</div>` : ""}
-    ${S.nota && x.tipo !== "e" ? `<div class="pace">${esc(S.nota)}</div>` : ""}
-    <div class="actions"><button class="btn primary" data-a="finHecho" data-id="${id}" data-cerrar="1">${ok ? "Desmarcar" : "Hecha"}</button>
+    <h2>${esc(finEtiqueta(x))}</h2><span class="when ${ok?"ok":d<hoy()?"late":"soon"}" style="text-align:left">${esc(FIN_TIPOS[x.tipo])} · ${esc(finNombreDia(d))} · ${finMin(x.min)}${ok?" · Hecho ✓":""}</span></div>
+    ${S.nota && (x.tipo === "q" || x.tipo === "t") ? `<div class="pace">${esc(S.nota)}</div>` : ""}
+    ${reps.length ? `<p class="muted small" style="margin:0">Repasos: ${reps.map(r => `${FIN_REPASOS.find(f=>f[0]===r.k)[2]} → ${esc(finNombreDia(r.base))}`).join(" · ")}. Si lo mueves, los repasos se mueven con él.</p>` : ""}
+    <div class="actions"><button class="btn primary" data-a="finHecho" data-id="${id}" data-cerrar="1">${ok ? "Desmarcar" : "Hecho"}</button>
       ${ok ? "" : `<button class="btn" data-a="finEmpezar" data-id="${id}">Empezar con Pomodoro</button>`}
-      ${!ok && d > hoy() ? `<button class="btn" data-a="finMover" data-id="${id}" data-d="${hoy()}">Adelantar a hoy</button>` : ""}</div>
-    ${ok ? "" : `<div><div class="sec-head"><h2 style="font-size:16px">Pasar a otro día</h2>${d !== base ? `<button class="btn ghost" data-a="finMover" data-id="${id}" data-d="${base}" style="padding:0">Volver a su día (${esc(finFechaCorta(base))})</button>` : ""}</div>
-      <div class="fin-dias">${opciones.map(k => { const c = finCarga(k), cap = finCapacidad(k);
-        return `<button class="fin-dbtn ${k===d?"on":""}" data-a="finMover" data-id="${id}" data-d="${k}" ${k===d?"disabled":""}><b>${esc(finNombreDia(k))}</b><span>${k===hoy()||k===isoAdd(hoy(),1) ? esc(finFechaCorta(k)) : ""}</span><small>${cap ? (c ? finMin(c) : "libre") : "descanso"}</small><i style="width:${cap ? Math.min(100, Math.round(c/cap*100)) : 0}%"></i></button>`; }).join("")}</div>
-      <p class="muted small" style="margin:6px 0 0">Solo puedes moverla hasta el día antes del examen.</p></div>`}
+      ${!ok && d > hoy() && finPermitido(x, hoy()) ? `<button class="btn" data-a="finMover" data-id="${id}" data-d="${hoy()}">Adelantar a hoy</button>` : ""}</div>
+    ${ok || x.tipo === "q" ? "" : `<div><div class="sec-head"><h2 style="font-size:16px">Pasar a otro día</h2>${d !== base ? `<button class="btn ghost" data-a="finMover" data-id="${id}" data-d="${base}" style="padding:0">Volver a su día (${esc(finFechaCorta(base))})</button>` : ""}</div>
+      <div class="fin-dias">${opciones.map(k => { const c = finCarga(k), cap = finCapacidad(k), vale = finPermitido(x, k), v = finVispera(k);
+        return `<button class="fin-dbtn ${k===d?"on":""}" data-a="finMover" data-id="${id}" data-d="${k}" ${k===d||!vale?"disabled":""}><b>${esc(finNombreDia(k))}</b><span>${k===hoy()||k===isoAdd(hoy(),1) ? esc(finFechaCorta(k)) : ""}</span><small>${!vale && v ? `solo ${esc(v.corto)}` : FIN_LIBRES.has(k) ? (c ? `${finMin(c)} · libre` : "libre") : c ? finMin(c) : "nada"}</small><i style="width:${cap ? Math.min(100, Math.round(c/cap*100)) : 0}%"></i></button>`; }).join("")}</div>
+      <p class="muted small" style="margin:6px 0 0">Solo hasta el día antes del examen, y sin usar la víspera de otra asignatura.</p></div>`}
     <div class="actions"><button class="btn" data-a="cerrarFin">Cerrar</button></div>`);
 }
 function finEmpezar(id){
@@ -1527,7 +1561,7 @@ function finEmpezar(id){
   ui.pomoPreset = x && x.min >= 50 ? "p50" : "p25";
   ui.tab = "uni"; ui.uniVista = "estudio"; try { localStorage.setItem("sinapsis-tab", ui.tab); } catch {}
   cerrar(); scrollTo(0,0);
-  toast(`${FIN_TIPOS[x.tipo]}: ${x.t}`, "Pulsa «Empezar» cuando estés lista. Al acabar, márcala como hecha.");
+  toast(finEtiqueta(x), "Pulsa «Empezar» cuando estés lista. Al acabar, márcalo como hecho.");
 }
 // Arrastrar sesiones entre días (ordenador).
 document.addEventListener("dragstart", e => { const r = e.target.closest && e.target.closest("[data-fin-drag]"); if (!r) return; e.dataTransfer.setData("text/plain", r.dataset.finDrag); e.dataTransfer.effectAllowed = "move"; r.classList.add("arr"); });
@@ -1535,10 +1569,9 @@ document.addEventListener("dragend", e => { document.querySelectorAll(".arr,.sol
 document.addEventListener("dragover", e => { const d = e.target.closest && e.target.closest("[data-fin-dia]"); if (!d || d.classList.contains("pasado")) return; e.preventDefault(); document.querySelectorAll(".soltar").forEach(n => n !== d && n.classList.remove("soltar")); d.classList.add("soltar"); });
 function finSoltar(id, dia){
   const x = finPor(id); if (!x || !dia) { render(); return; }
-  const lim = isoAdd(finS(x.s).examen, -1);
-  if (dia > lim) { toast("Ese día ya es tarde", `Tiene que ser antes del examen de ${finS(x.s).corto}.`); render(); return; }
-  if (dia < hoy()) { render(); return; }
-  if (dia === finDia(id)) { render(); return; }
+  if (dia === finDia(id) || dia < hoy()) { render(); return; }
+  if (dia >= finS(x.s).examen) { toast("Ese día ya es tarde", `Tiene que ser antes del examen de ${finS(x.s).corto}.`); render(); return; }
+  if (!finPermitido(x, dia)) { toast("Ese día está reservado", `Es la víspera del examen de ${finVispera(dia).corto}: solo para repasarla.`); render(); return; }
   const antes = dia < finDia(id);
   finMover(id, dia); toast(antes ? "Adelantada" : "Movida", `${x.t} · ${finNombreDia(dia)}`);
 }
@@ -1557,7 +1590,7 @@ document.addEventListener("touchstart", e => {
     if (!finTouch) return;
     finTouch.activo = true; r.classList.add("arr");
     const g = r.cloneNode(true), b = r.getBoundingClientRect();
-    g.className = "bj fin-row fin-fantasma"; g.style.width = b.width + "px"; g.style.left = b.left + "px"; g.style.top = b.top + "px";
+    g.className = r.className + " fin-fantasma"; g.removeAttribute("data-fin-drag"); g.style.width = b.width + "px"; g.style.left = b.left + "px"; g.style.top = b.top + "px";
     finTouch.g = g; finTouch.dy = finTouch.y - b.top; document.body.appendChild(g);
     try { navigator.vibrate && navigator.vibrate(12); } catch {}
     const paso = () => { if (!finTouch || !finTouch.activo) return;
@@ -2759,9 +2792,9 @@ document.addEventListener("click", ev => {
     case "cerrarFin": cerrar(); break;
     case "finMover": { const x = finPor(id); finMover(id, el.dataset.d); cerrar(); if (x) toast("Movida", `${x.t} · ${finNombreDia(el.dataset.d)}`); break; }
     case "finEmpezar": finEmpezar(id); break;
-    case "finFiltro": ui.finAsig = ui.finAsig === id || !id ? null : id; render(); break;
+    case "finFiltro": render(); break;
     case "finPasados": ui.finPasados = !ui.finPasados; render(); break;
-    case "finTodo": ui.finTodo = true; render(); break;
+    case "finTodo": render(); break;
     case "finRepartir": { const n = finRepartirLista(finAtrasadas(), hoy()); commit(); toast(n ? `${n === 1 ? "1 sesión recolocada" : `${n} sesiones recolocadas`}` : "Nada que recolocar", n ? "Las he puesto en los días con más hueco antes de cada examen." : ""); break; }
     case "finHoyNo": { const l = finDe(hoy()).filter(x => !finHecha(x.id) && x.tipo !== "q");
       if (!confirm("¿Pasar lo que te queda de hoy a los próximos días? La app lo repartirá donde haya más hueco.")) break;

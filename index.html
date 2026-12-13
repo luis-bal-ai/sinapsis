@@ -704,7 +704,7 @@ nav.tabs button.on{color:var(--accent);background:var(--accent-soft)}
 /* ============ Personaliza aquí ============ */
 const NOMBRE = "Claudia";
 const WEB = true; // true en la versión publicada fuera de Claude (activa la copia de seguridad)
-const APP_VERSION = "2026-12-12.1"; // cambiar junto con version.json en cada publicación
+const APP_VERSION = "2026-12-13.1"; // cambiar junto con version.json en cada publicación
 // Cuenta y sincronización (Supabase). Pega aquí los datos de tu proyecto:
 // Supabase → Project Settings → API → "Project URL" y la clave "anon public" / "publishable".
 // Si se dejan vacíos, la app funciona como antes: todo se guarda solo en el dispositivo.
@@ -1308,27 +1308,29 @@ const FINALES = [
 ];
 const FIN_INICIO = "2026-12-12";
 // [día, [[asignatura, bloque, minutos, temas de la versión anterior del plan (para conservar lo ya marcado), tipo]]]
+// partes: los bloques de varios temas se separan en un bloque por tema (para poder marcar solo uno);
+// lo que ya estuviera marcado o movido en el bloque junto sigue valiendo para cada tema.
 // tipo: "e" = estudio (tiene repasos 24 h / 48 h / 7 días), "x" = tarea sin repasos, "t" = repaso total de la víspera.
 const AGENDA = [
-  ["2026-12-12", [["anat","T1–2",120,[0,1]], ["hist","T1–2",200,[0,1]]]],
-  ["2026-12-13", [["anat","T3–4",180,[2,3]], ["desa","T1–2",120,[0,1]]]],
+  ["2026-12-12", [["anat","T1–2",120,[0,1],"e",[["T1",60,0],["T2",60,1]]], ["hist","T1–2",200,[0,1],"e",[["T1",100,0],["T2",100,1]]]]],
+  ["2026-12-13", [["anat","T3–4",180,[2,3],"e",[["T3",60,2],["T4",120,3]]], ["desa","T1–2",120,[0,1],"e",[["T1",60,0],["T2",60,1]]]]],
   ["2026-12-14", [["anat","T5",120,[4]], ["soci","T3 + artículo",70,[2]]]],
-  ["2026-12-15", [["anat","T6–7",180,[5,6]], ["desa","T3–4",120,[2,3]]]],
-  ["2026-12-16", [["anat","T8",90,[7]], ["hist","T3–4",200,[2,3]]]],
+  ["2026-12-15", [["anat","T6–7",180,[5,6],"e",[["T6",90,5],["T7",90,6]]], ["desa","T3–4",120,[2,3],"e",[["T3",60,2],["T4",60,3]]]]],
+  ["2026-12-16", [["anat","T8",90,[7]], ["hist","T3–4",200,[2,3],"e",[["T3",100,2],["T4",100,3]]]]],
   ["2026-12-19", [["anat","T9",120,[8]], ["soci","T6 + artículo",70,[5]]]],
-  ["2026-12-20", [["anat","T10–11",80,[9,10]], ["desa","T5–6",120,[4,5]]]],
-  ["2026-12-21", [["anat","T12",90,[11]], ["hist","T5–6",200,[4,5]]]],
+  ["2026-12-20", [["anat","T10–11",80,[9,10],"e",[["T10",40,9],["T11",40,10]]], ["desa","T5–6",120,[4,5],"e",[["T5",60,4],["T6",60,5]]]]],
+  ["2026-12-21", [["anat","T12",90,[11]], ["hist","T5–6",200,[4,5],"e",[["T5",100,4],["T6",100,5]]]]],
   ["2026-12-22", [["anat","Lóbulos, cortezas y áreas",25,null,"x"]]],
-  ["2026-12-26", [["hist","T7–8",200,[6,7]], ["soci","T4 + artículo",90,[3]], ["anat","Localización en esquemas mudos",20,null,"x"]]],
-  ["2026-12-27", [["hist","T9–10",200,[8,9]], ["desa","T7–8",120,[6,7]]]],
-  ["2026-12-28", [["hist","T11–12",200,[10,11]]]],
-  ["2026-12-29", [["desa","T9–11",180,[8,9,10]], ["anat","Preguntas mezcladas y errores",30,null,"x"]]],
+  ["2026-12-26", [["hist","T7–8",200,[6,7],"e",[["T7",100,6],["T8",100,7]]], ["soci","T4 + artículo",90,[3]], ["anat","Localización en esquemas mudos",20,null,"x"]]],
+  ["2026-12-27", [["hist","T9–10",200,[8,9],"e",[["T9",100,8],["T10",100,9]]], ["desa","T7–8",120,[6,7],"e",[["T7",60,6],["T8",60,7]]]]],
+  ["2026-12-28", [["hist","T11–12",200,[10,11],"e",[["T11",100,10],["T12",100,11]]]]],
+  ["2026-12-29", [["desa","T9–11",180,[8,9,10],"e",[["T9",60,8],["T10",60,9],["T11",60,10]]], ["anat","Preguntas mezcladas y errores",30,null,"x"]]],
   ["2027-01-03", [["soci","T1 + artículo",140,[0]], ["spa","T1",75,[0]], ["anat","Mini simulacro de Anatomía",35,null,"x"]]],
   ["2027-01-04", [["soci","T2 + artículo",140,[1]], ["spa","T2",75,[1]]]],
   ["2027-01-05", [["spa","T3a",90,[2]], ["soci","T5 + artículo",120,[4]], ["anat","Corregir errores y dibujar vías",35,null,"x"]]],
   ["2027-01-06", [["soci","T7 + artículo",120,[6]], ["spa","T3b",60,[3]]]],
   ["2027-01-07", [["anat","Repaso total de Anatomía",240,null,"t"], ["anat","Repaso final de puntos débiles",20,null,"x"]]],
-  ["2027-01-09", [["spa","T3c",75,[4]], ["spa","T3d, T4",200,[5,6]]]],
+  ["2027-01-09", [["spa","T3c",75,[4]], ["spa","T3d, T4",200,[5,6],"e",[["T3d",80,5],["T4",120,6]]]]],
   ["2027-01-10", [["hist","Repaso total de Historia",240,null,"t"], ["hist","Línea temporal",20,null,"x"]]],
   ["2027-01-11", [["desa","Repaso total de Desarrollo",180,null,"t"], ["desa","Hitos y edades",20,null,"x"]]],
   ["2027-01-13", [["spa","T5",120,[7]]]],
@@ -1353,18 +1355,41 @@ let finBase = null;
 function finPlan(){
   if (finBase) return finBase;
   const ses = [], por = {}, dia = {};
-  AGENDA.forEach(([d, bloques]) => bloques.forEach(([k, t, min, viejos, tipo = "e"]) => {
+  const poner = (d, k, t, min, viejos, tipo, antes) => {
     const id = `${k}:${t}`.replace(/[^a-z0-9:]+/gi, "-");
-    const x = {id, s:k, t, min, tipo, base:d, viejos:(viejos||[]).map(i => `${k}-${i}-e`), orden:ses.length};
+    const x = {id, s:k, t, min, tipo, base:d, viejos:(viejos||[]).map(i => `${k}-${i}-e`), orden:ses.length, antes};
     ses.push(x); por[id] = x; dia[id] = d;
+  };
+  AGENDA.forEach(([d, bloques]) => bloques.forEach(([k, t, min, viejos, tipo = "e", partes]) => {
+    if (!partes) return poner(d, k, t, min, viejos, tipo);
+    const antes = `${k}:${t}`.replace(/[^a-z0-9:]+/gi, "-");
+    partes.forEach(([tp, mp, i]) => poner(d, k, tp, mp, [i], tipo, antes));
   }));
   return finBase = {ses, por, dia};
 }
 const finDatos = () => state.finales || {hechos:{}, mov:{}};
-function finW(){ state.finales = state.finales || {hechos:{}, mov:{}}; state.finales.hechos = state.finales.hechos || {}; state.finales.mov = state.finales.mov || {}; return state.finales; }
+function finW(){ state.finales = state.finales || {hechos:{}, mov:{}}; state.finales.hechos = state.finales.hechos || {}; state.finales.mov = state.finales.mov || {}; finSeparar(state.finales); return state.finales; }
+// Id del bloque junto (de la versión anterior de la agenda) al que pertenecía un tema o su repaso.
+function finAlias(id){
+  const [e, k] = String(id).split("~"), x = finPlan().por[e];
+  return x && x.antes ? x.antes + (k ? "~" + k : "") : null;
+}
+// Antes de guardar un cambio: lo apuntado en un bloque junto se copia a cada uno de sus temas
+// (así se puede desmarcar o mover uno solo). No se pierde nada: cada tema conserva la misma fecha.
+function finSeparar(F){
+  const juntos = new Set();
+  finPlan().ses.forEach(x => { if (!x.antes) return;
+    ["", ...FIN_REPASOS.map(r => "~" + r[0])].forEach(suf => { const a = x.antes + suf, n = x.id + suf;
+      if (F.hechos[a] && !(n in F.hechos)) F.hechos[n] = F.hechos[a];
+      if (F.mov[a] && !(n in F.mov)) F.mov[n] = F.mov[a];
+      if (F.hechos[a] || F.mov[a]) juntos.add(a); }); });
+  juntos.forEach(a => { delete F.hechos[a]; delete F.mov[a]; });
+}
+const finMovDe = id => { const M = finDatos().mov || {}, a = finAlias(id); return M[id] || (a && M[a]) || null; };
 // Hecho: marcado en esta agenda, o (para no perder nada) todos sus temas marcados en el plan anterior.
 function finHechoEn(id){
   const H = finDatos().hechos || {}; if (H[id]) return H[id];
+  const a = finAlias(id); if (a && H[a]) return H[a];
   const x = finPlan().por[id];
   if (x && x.viejos.length && x.viejos.every(v => H[v])) return x.viejos.map(v => H[v]).sort().pop();
   return null;
@@ -1373,10 +1398,10 @@ const finHecha = id => !!finHechoEn(id);
 // Repasos: a las 24 h, 48 h y 7 días del día en que se estudia (o del día previsto si aún no lo ha hecho).
 // Si caen en la víspera de otra asignatura pasan al día siguiente; si llegan al examen, ya no salen.
 function finRapidos(){
-  const out = [], mov = finDatos().mov || {};
+  const out = [];
   finPlan().ses.forEach(x => {
     if (x.tipo !== "e") return;
-    const S = finS(x.s), d0 = finHechoEn(x.id) || mov[x.id] || x.base;
+    const S = finS(x.s), d0 = finHechoEn(x.id) || finMovDe(x.id) || x.base;
     FIN_REPASOS.forEach(([k, n, , p]) => {
       let d = isoAdd(d0, n);
       while (finVispera(d) && finVispera(d).k !== x.s) d = isoAdd(d, 1);
@@ -1390,14 +1415,14 @@ let finMemo = {clave:null};
 function finIndice(){
   const clave = JSON.stringify(state.finales || null);
   if (finMemo.clave === clave && finMemo.state === state) return finMemo;
-  const rap = finRapidos(), porRap = {}, porDia = {}, mov = finDatos().mov || {};
+  const rap = finRapidos(), porRap = {}, porDia = {};
   rap.forEach(x => porRap[x.id] = x);
-  finPlan().ses.concat(rap).forEach(x => { const d = mov[x.id] || x.base; (porDia[d] = porDia[d] || []).push(x); });
+  finPlan().ses.concat(rap).forEach(x => { const d = finMovDe(x.id) || x.base; (porDia[d] = porDia[d] || []).push(x); });
   return finMemo = {clave, state, porRap, porDia};
 }
 const finPor = id => finPlan().por[id] || finIndice().porRap[id];
 const finBaseDia = id => (finPor(id) || {}).base;
-const finDia = id => (finDatos().mov||{})[id] || finBaseDia(id);
+const finDia = id => finMovDe(id) || finBaseDia(id);
 const finDe = d => (finIndice().porDia[d] || []).slice();
 const finCarga = d => finDe(d).reduce((t,x) => t + x.min, 0);
 let finAsigMemo = {};

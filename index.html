@@ -704,7 +704,7 @@ nav.tabs button.on{color:var(--accent);background:var(--accent-soft)}
 /* ============ Personaliza aquí ============ */
 const NOMBRE = "Claudia";
 const WEB = true; // true en la versión publicada fuera de Claude (activa la copia de seguridad)
-const APP_VERSION = "2026-12-13.1"; // cambiar junto con version.json en cada publicación
+const APP_VERSION = "2026-12-14.1"; // cambiar junto con version.json en cada publicación
 // Cuenta y sincronización (Supabase). Pega aquí los datos de tu proyecto:
 // Supabase → Project Settings → API → "Project URL" y la clave "anon public" / "publishable".
 // Si se dejan vacíos, la app funciona como antes: todo se guarda solo en el dispositivo.
@@ -1401,7 +1401,10 @@ function finRapidos(){
   const out = [];
   finPlan().ses.forEach(x => {
     if (x.tipo !== "e") return;
-    const S = finS(x.s), d0 = finHechoEn(x.id) || finMovDe(x.id) || x.base;
+    // Sin marcar y de un día que ya pasó: no lo ha estudiado, así que no hay nada que repasar (queda pendiente).
+    const hecho = finHechoEn(x.id), previsto = finMovDe(x.id) || x.base;
+    if (!hecho && previsto < hoy()) return;
+    const S = finS(x.s), d0 = hecho || previsto;
     FIN_REPASOS.forEach(([k, n, , p]) => {
       let d = isoAdd(d0, n);
       while (finVispera(d) && finVispera(d).k !== x.s) d = isoAdd(d, 1);
@@ -1413,7 +1416,7 @@ function finRapidos(){
 }
 let finMemo = {clave:null};
 function finIndice(){
-  const clave = JSON.stringify(state.finales || null);
+  const clave = hoy() + JSON.stringify(state.finales || null);
   if (finMemo.clave === clave && finMemo.state === state) return finMemo;
   const rap = finRapidos(), porRap = {}, porDia = {};
   rap.forEach(x => porRap[x.id] = x);
@@ -1504,6 +1507,9 @@ function finCuerpoDia(d){
   h += filas || `<div class="fin-fila"><span class="fin-et b">Repasos</span><span class="muted">—</span></div>`;
   if (est.length) h += `<div class="fin-fila fin-estudio"><span class="fin-et">Estudio</span><div class="fin-chips">${est.map(finChip).join("")}</div></div>`;
   else if (!finExamenDe(d) || reps.length) h += `<div class="fin-solo ${nota?"b":""}">${esc(nota || "Solo repasos · resto del día libre")}</div>`;
+  // Hoy: lo que quedó sin estudiar de días anteriores, para que no se olvide.
+  const pend = d === hoy() ? finAtrasadas() : [];
+  if (pend.length) h += `<div class="fin-fila fin-estudio"><span class="fin-et b">Pendiente</span><div class="fin-chips">${pend.map(finChip).join("")}</div></div>`;
   return h;
 }
 function finTarjetaDia(d){
@@ -1522,7 +1528,7 @@ function bloqueFinalesHoy(){
   const ex = finExamenDe(d), estP = pend.filter(x => x.tipo !== "q");
   let h = `<section class="card fin-hoy"><div class="sec-head"><h2>Finales · ${d === hoy() ? "hoy" : "mañana empiezas"}</h2><button class="btn ghost" data-a="irFinales" style="padding:0">Ver agenda →</button></div>`;
   if (ex && d === hoy()) h += `<div class="fin-examen">Hoy tienes el examen de <b>${esc(ex.corto)}</b>. ¡Mucha suerte, lo llevas preparado! ❤</div>`;
-  if (atr.length) h += `<div class="fin-aviso"><span>${atr.length === 1 ? "Tienes 1 bloque atrasado" : `Tienes ${atr.length} bloques atrasados`}. No pasa nada: la app los coloca en los días con más hueco antes de su examen.</span>
+  if (atr.length) h += `<div class="fin-aviso"><span>${atr.length === 1 ? "Tienes 1 tema pendiente de días anteriores" : `Tienes ${atr.length} temas pendientes de días anteriores`}. No pasa nada: la app los coloca en los días con más hueco antes de su examen.</span>
     <div class="actions"><button class="btn primary" data-a="finRepartir">Recolocarlos</button><button class="btn" data-a="irFinales">Verlos</button></div></div>`;
   if (ses.length) h += `<div class="fin-resumen"><span>${pend.length ? `${finMin(minP)} por hacer` : "¡Todo hecho!"}</span><span class="muted small">${finMin(min)} en total</span></div>
       <div class="bar fin-bar"><i style="width:${min ? Math.round((min-minP)/min*100) : 0}%"></i></div>`;

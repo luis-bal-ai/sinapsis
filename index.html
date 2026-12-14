@@ -704,7 +704,7 @@ nav.tabs button.on{color:var(--accent);background:var(--accent-soft)}
 /* ============ Personaliza aquí ============ */
 const NOMBRE = "Claudia";
 const WEB = true; // true en la versión publicada fuera de Claude (activa la copia de seguridad)
-const APP_VERSION = "2026-12-14.1"; // cambiar junto con version.json en cada publicación
+const APP_VERSION = "2026-12-14.2"; // cambiar junto con version.json en cada publicación
 // Cuenta y sincronización (Supabase). Pega aquí los datos de tu proyecto:
 // Supabase → Project Settings → API → "Project URL" y la clave "anon public" / "publishable".
 // Si se dejan vacíos, la app funciona como antes: todo se guarda solo en el dispositivo.
@@ -1404,7 +1404,9 @@ function finRapidos(){
     // Sin marcar y de un día que ya pasó: no lo ha estudiado, así que no hay nada que repasar (queda pendiente).
     const hecho = finHechoEn(x.id), previsto = finMovDe(x.id) || x.base;
     if (!hecho && previsto < hoy()) return;
-    const S = finS(x.s), d0 = hecho || previsto;
+    // Día en que lo estudió: el de su casilla si lo marcó más tarde (lo estudió ese día y lo apuntó después),
+    // o el día en que lo marcó si lo adelantó. Lo que estudia hoy desde «Pendiente» se pasa antes a hoy.
+    const S = finS(x.s), d0 = hecho && hecho < previsto ? hecho : previsto;
     FIN_REPASOS.forEach(([k, n, , p]) => {
       let d = isoAdd(d0, n);
       while (finVispera(d) && finVispera(d).k !== x.s) d = isoAdd(d, 1);
@@ -1490,11 +1492,12 @@ const finNombreDia = d => d === hoy() ? "Hoy" : d === isoAdd(hoy(), 1) ? "Mañan
 const finDiaLargo = d => { const t = fmtES({weekday:"long", day:"numeric", month:"short"}).format(parse(d)).replace(".", ""); return t.charAt(0).toUpperCase() + t.slice(1); };
 
 // Una etiqueta de color como las de la agenda.
-function finChip(x){
+function finChip(x, pend){
+  const H = pend === true ? ' data-hoy="1"' : "";
   const S = finS(x.s), ok = finHecha(x.id);
   if (x.tipo === "q") return `<button class="fin-chip rep ${ok?"ok":""}" style="--c:${finColor(S)}" data-a="finHecho" data-id="${x.id}" aria-pressed="${ok}" title="${ok?"Hecho · toca para desmarcar":"Toca cuando lo hayas repasado"}"><i aria-hidden="true">${ICON.check}</i>${esc(finEtiqueta(x))}</button>`;
   return `<span class="fin-chip fin-est ${ok?"ok":""} ${x.tipo==="t"?"total":""}" style="--c:${finColor(S)}" data-fin-drag="${x.id}" ${FIN_RATON && !ok ? 'draggable="true"' : ""}>
-    <button class="fin-ck" data-a="finHecho" data-id="${x.id}" aria-pressed="${ok}" aria-label="${ok?"Desmarcar":"Marcar como hecho"}"><i>${ICON.check}</i></button><button class="fin-lb" data-a="finVer" data-id="${x.id}">${esc(finEtiqueta(x))} · ${finMin(x.min)}</button></span>`;
+    <button class="fin-ck" data-a="finHecho" data-id="${x.id}"${H} aria-pressed="${ok}" aria-label="${ok?"Desmarcar":"Marcar como hecho"}"><i>${ICON.check}</i></button><button class="fin-lb" data-a="finVer" data-id="${x.id}"${H}>${esc(finEtiqueta(x))} · ${finMin(x.min)}</button></span>`;
 }
 // Contenido de un día, con el formato de la agenda: repasos (24 h / 48 h / 7 días) y estudio.
 function finCuerpoDia(d){
@@ -1509,7 +1512,7 @@ function finCuerpoDia(d){
   else if (!finExamenDe(d) || reps.length) h += `<div class="fin-solo ${nota?"b":""}">${esc(nota || "Solo repasos · resto del día libre")}</div>`;
   // Hoy: lo que quedó sin estudiar de días anteriores, para que no se olvide.
   const pend = d === hoy() ? finAtrasadas() : [];
-  if (pend.length) h += `<div class="fin-fila fin-estudio"><span class="fin-et b">Pendiente</span><div class="fin-chips">${pend.map(finChip).join("")}</div></div>`;
+  if (pend.length) h += `<div class="fin-fila fin-estudio"><span class="fin-et b">Pendiente</span><div class="fin-chips">${pend.map(x => finChip(x, true)).join("")}</div></div>`;
   return h;
 }
 function finTarjetaDia(d){
@@ -1552,7 +1555,7 @@ function vistaFinales(){
         <span class="fin-ex-cnt">${b.filter(x=>finHecha(x.id)).length} de ${b.length} bloques</span></div>`; }).join("")}</div>`;
   if (atr.length) h += `<section class="card fin-atr"><div class="sec-head"><h2>Atrasados</h2><span class="muted small">${atr.length}</span></div>
     <p class="muted small" style="margin:-4px 0 0">Lo que no te dio tiempo. Pulsa «Recolocar» y la app los pone en los días con más hueco antes de su examen, o arrástralos tú.</p>
-    <div class="fin-chips">${atr.map(finChip).join("")}</div>
+    <div class="fin-chips">${atr.map(x => finChip(x, true)).join("")}</div>
     <div class="actions"><button class="btn primary" data-a="finRepartir">Recolocar</button></div></section>`;
   h += finLeyenda();
   // Semanas como en la agenda: 12–18 dic, 19–25 dic…
@@ -1568,7 +1571,7 @@ function vistaFinales(){
   return h;
 }
 // Hoja de un bloque: hecho, Pomodoro y mover de día.
-function finVer(id){
+function finVer(id, deHoy){
   const x = finPor(id); if (!x) return;
   const S = finS(x.s), d = finDia(id), ok = finHecha(id), base = finBaseDia(id);
   const opciones = []; for (let k = hoy() < FIN_INICIO ? FIN_INICIO : hoy(); k < S.examen && opciones.length < 28; k = isoAdd(k, 1)) opciones.push(k);
@@ -1577,7 +1580,7 @@ function finVer(id){
     <h2>${esc(finEtiqueta(x))}</h2><span class="when ${ok?"ok":d<hoy()?"late":"soon"}" style="text-align:left">${esc(FIN_TIPOS[x.tipo])} · ${esc(finNombreDia(d))} · ${finMin(x.min)}${ok?" · Hecho ✓":""}</span></div>
     ${S.nota && (x.tipo === "q" || x.tipo === "t") ? `<div class="pace">${esc(S.nota)}</div>` : ""}
     ${reps.length ? `<p class="muted small" style="margin:0">Repasos: ${reps.map(r => `${FIN_REPASOS.find(f=>f[0]===r.k)[2]} → ${esc(finNombreDia(r.base))}`).join(" · ")}. Si lo mueves, los repasos se mueven con él.</p>` : ""}
-    <div class="actions"><button class="btn primary" data-a="finHecho" data-id="${id}" data-cerrar="1">${ok ? "Desmarcar" : "Hecho"}</button>
+    <div class="actions"><button class="btn primary" data-a="finHecho" data-id="${id}" data-cerrar="1"${deHoy && !ok ? ' data-hoy="1"' : ""}>${ok ? "Desmarcar" : "Hecho"}</button>
       ${ok ? "" : `<button class="btn" data-a="finEmpezar" data-id="${id}">Empezar con Pomodoro</button>`}
       ${!ok && d > hoy() && finPermitido(x, hoy()) ? `<button class="btn" data-a="finMover" data-id="${id}" data-d="${hoy()}">Adelantar a hoy</button>` : ""}</div>
     ${ok || x.tipo === "q" ? "" : `<div><div class="sec-head"><h2 style="font-size:16px">Pasar a otro día</h2>${d !== base ? `<button class="btn ghost" data-a="finMover" data-id="${id}" data-d="${base}" style="padding:0">Volver a su día (${esc(finFechaCorta(base))})</button>` : ""}</div>
@@ -2818,8 +2821,11 @@ document.addEventListener("click", ev => {
       descargarArchivo({cuenta: c.datos, esteDispositivo: state, _exportado: new Date().toISOString()}, `sinapsis-dos-versiones-${hoy()}.json`); toast("Descargado", "Ahora ya puedes elegir."); break; }
     case "uniVista": ui.uniVista = el.dataset.v; render(); break;
     case "irFinales": ui.tab = "uni"; ui.uniVista = "finales"; try{localStorage.setItem("sinapsis-tab",ui.tab);}catch{} if (document.querySelector(".scrim")) cerrar(); else render(); scrollTo(0,0); break;
-    case "finHecho": finMarcar(id); if (el.dataset.cerrar) cerrar(); break;
-    case "finVer": finVer(id); break;
+    case "finHecho":
+      // Marcado desde «Pendiente»: lo ha estudiado hoy, así que pasa a hoy y sus repasos cuentan desde hoy.
+      if (el.dataset.hoy && !finHecha(id) && finDia(id) < hoy()) finMover(id, hoy(), true);
+      finMarcar(id); if (el.dataset.cerrar) cerrar(); break;
+    case "finVer": finVer(id, !!el.dataset.hoy); break;
     case "cerrarFin": cerrar(); break;
     case "finMover": { const x = finPor(id); finMover(id, el.dataset.d); cerrar(); if (x) toast("Movida", `${x.t} · ${finNombreDia(el.dataset.d)}`); break; }
     case "finEmpezar": finEmpezar(id); break;

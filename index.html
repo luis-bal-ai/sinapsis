@@ -704,7 +704,7 @@ nav.tabs button.on{color:var(--accent);background:var(--accent-soft)}
 /* ============ Personaliza aquí ============ */
 const NOMBRE = "Claudia";
 const WEB = true; // true en la versión publicada fuera de Claude (activa la copia de seguridad)
-const APP_VERSION = "2026-12-19.1"; // cambiar junto con version.json en cada publicación
+const APP_VERSION = "2026-12-25.1"; // cambiar junto con version.json en cada publicación
 // Cuenta y sincronización (Supabase). Pega aquí los datos de tu proyecto:
 // Supabase → Project Settings → API → "Project URL" y la clave "anon public" / "publishable".
 // Si se dejan vacíos, la app funciona como antes: todo se guarda solo en el dispositivo.
@@ -949,7 +949,7 @@ async function copiaDiaria(){
 }
 
 /* ---------- Sincronización con la cuenta ---------- */
-function listo(){ modo = "db"; pintarSync(); }
+function listo(){ modo = "db"; pintarSync(); if (!ui.conflicto) finArreglar(); }
 function adoptar(rem, ru){
   state = rem; state.updatedAt = ru || rem.updatedAt || Date.now();
   guardarLocal(); if (!document.querySelector(".scrim")) render();
@@ -1385,6 +1385,26 @@ function finSeparar(F){
       if (F.mov[a] && !(n in F.mov)) F.mov[n] = F.mov[a];
       if (F.hechos[a] || F.mov[a]) juntos.add(a); }); });
   juntos.forEach(a => { delete F.hechos[a]; delete F.mov[a]; });
+}
+// Arreglos puntuales que pidió Claudia. Se hacen una sola vez, cuando sus datos ya están al día con la nube,
+// y quedan apuntados para que no se repitan en ningún dispositivo. Siempre con las mismas fechas, así dos dispositivos
+// que lo hagan a la vez llegan exactamente a lo mismo y no hay conflicto.
+const FIN_ARREGLOS = [
+  // 25 dic: Historia T6 y Desarrollo T5 los estudió el 23 de diciembre y sin querer los pasó a otro día.
+  {id:"23dic", temas:["hist:T6", "desa:T5"], dia:"2026-12-23"}
+];
+function finArreglar(){
+  if (!state.finales) return false;
+  const hechos = state.finales.arreglos || [], pend = FIN_ARREGLOS.filter(a => !hechos.includes(a.id));
+  if (!pend.length) return false;
+  const F = finW();
+  pend.forEach(a => a.temas.forEach(id => {
+    if (!finPlan().por[id]) return;
+    F.mov[id] = a.dia;                         // vuelve al día en que lo estudió
+    if (!finHecha(id)) F.hechos[id] = a.dia;   // y cuenta como hecho ese día (si ya estaba marcado, se deja como estaba)
+  }));
+  F.arreglos = hechos.concat(pend.map(a => a.id));
+  commit(); return true;
 }
 const finMovDe = id => { const M = finDatos().mov || {}, a = finAlias(id); return M[id] || (a && M[a]) || null; };
 // Hecho: marcado en esta agenda, o (para no perder nada) todos sus temas marcados en el plan anterior.

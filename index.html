@@ -677,6 +677,10 @@ nav.tabs button.on{color:var(--accent);background:var(--accent-soft)}
 .fin-leyenda{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .fin-leyenda p{flex-basis:100%;margin:2px 0 0;font-size:12px;color:var(--ink-3)}
 .fin-atr .fin-chips{margin-top:2px}
+.fin-guard{border:2px dashed var(--line);background:color-mix(in srgb,var(--surface) 70%,transparent);box-shadow:none;transition:background .15s,border-color .15s}
+.fin-guard.vacio{padding-top:12px;padding-bottom:12px}
+.fin-guard.vacio h2{font-size:17px}
+.fin-guard.soltar{border-color:var(--accent);background:var(--accent-soft)}
 .fin-fantasma{position:fixed;z-index:80;pointer-events:none;box-shadow:0 14px 34px -10px rgba(0,0,0,.35);opacity:.95;transform:scale(1.04);width:auto!important}
 .fin-day.hoy{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow)}
 .fin-day.pasado{opacity:.7}
@@ -704,7 +708,7 @@ nav.tabs button.on{color:var(--accent);background:var(--accent-soft)}
 /* ============ Personaliza aquí ============ */
 const NOMBRE = "Claudia";
 const WEB = true; // true en la versión publicada fuera de Claude (activa la copia de seguridad)
-const APP_VERSION = "2026-12-25.1"; // cambiar junto con version.json en cada publicación
+const APP_VERSION = "2026-12-29.1"; // cambiar junto con version.json en cada publicación
 // Cuenta y sincronización (Supabase). Pega aquí los datos de tu proyecto:
 // Supabase → Project Settings → API → "Project URL" y la clave "anon public" / "publishable".
 // Si se dejan vacíos, la app funciona como antes: todo se guarda solo en el dispositivo.
@@ -1424,7 +1428,7 @@ function finRapidos(){
     if (x.tipo !== "e") return;
     // Sin marcar y de un día que ya pasó: no lo ha estudiado, así que no hay nada que repasar (queda pendiente).
     const hecho = finHechoEn(x.id), previsto = finMovDe(x.id) || x.base;
-    if (!hecho && previsto < hoy()) return;
+    if (!hecho && (previsto < hoy() || finGuardado(x.id))) return;
     // Día en que lo estudió: el de su casilla si lo marcó más tarde (lo estudió ese día y lo apuntó después),
     // o el día en que lo marcó si lo adelantó. Lo que estudia hoy desde «Pendiente» se pasa antes a hoy.
     const S = finS(x.s), d0 = hecho && hecho < previsto ? hecho : previsto;
@@ -1443,10 +1447,18 @@ function finIndice(){
   if (finMemo.clave === clave && finMemo.state === state) return finMemo;
   const rap = finRapidos(), porRap = {}, porDia = {};
   rap.forEach(x => porRap[x.id] = x);
-  finPlan().ses.concat(rap).forEach(x => { const d = finMovDe(x.id) || x.base; (porDia[d] = porDia[d] || []).push(x); });
+  finPlan().ses.concat(rap).forEach(x => { if (finGuardado(x.id)) return; const d = finMovDe(x.id) || x.base; (porDia[d] = porDia[d] || []).push(x); });
   return finMemo = {clave, state, porRap, porDia};
 }
 const finPor = id => finPlan().por[id] || finIndice().porRap[id];
+// «Guardados para luego»: temas que ha quitado de su día para colocarlos más adelante donde le venga bien.
+const finGuardado = id => !!((finDatos().guardados || {})[id]) && !finHecha(id);
+const finGuardados = () => finPlan().ses.filter(x => finGuardado(x.id) && !finCaducada(x));
+function finGuardar(id){
+  const F = finW(), x = finPor(id); if (!x || x.tipo === "q" || finHecha(id)) return;
+  F.guardados = F.guardados || {}; F.guardados[id] = hoy();
+  commit(); toast("Guardado para luego", `${finEtiqueta(x)} · arrástralo a un día cuando quieras.`);
+}
 const finBaseDia = id => (finPor(id) || {}).base;
 const finDia = id => finMovDe(id) || finBaseDia(id);
 const finDe = d => (finIndice().porDia[d] || []).slice();
@@ -1461,7 +1473,7 @@ const finMin = m => m >= 60 ? `${Math.floor(m/60)} h${m%60 ? ` ${m%60} min` : ""
 const finActivo = () => hoy() <= FIN_FIN;
 const finCaducada = x => finS(x.s).examen <= hoy();
 const finEtiqueta = x => x.tipo === "e" || x.tipo === "q" ? `${finS(x.s).corto} ${x.t}` : x.t;
-const finAtrasadas = () => finPlan().ses.filter(x => !finHecha(x.id) && finDia(x.id) < hoy() && !finCaducada(x));
+const finAtrasadas = () => finPlan().ses.filter(x => !finHecha(x.id) && !finGuardado(x.id) && finDia(x.id) < hoy() && !finCaducada(x));
 function finProgreso(k){
   const ses = finPlan().ses.filter(x => !k || x.s === k);
   const total = ses.reduce((t,x)=>t+x.min,0), hecho = ses.filter(x=>finHecha(x.id)).reduce((t,x)=>t+x.min,0);
@@ -1493,6 +1505,7 @@ function finRepartirLista(lista, desde){
 }
 function finMover(id, d, sinGuardar){
   const F = finW();
+  if (F.guardados) delete F.guardados[id];   // ponerlo en un día lo saca de «Guardados»
   if (d === finBaseDia(id)) delete F.mov[id]; else F.mov[id] = d;
   if (!sinGuardar) commit();
 }
@@ -1578,6 +1591,12 @@ function vistaFinales(){
     <p class="muted small" style="margin:-4px 0 0">Lo que no te dio tiempo. Pulsa «Recolocar» y la app los pone en los días con más hueco antes de su examen, o arrástralos tú.</p>
     <div class="fin-chips">${atr.map(x => finChip(x, true)).join("")}</div>
     <div class="actions"><button class="btn primary" data-a="finRepartir">Recolocar</button></div></section>`;
+  const gu = finGuardados();
+  h += `<section class="card fin-guard ${gu.length ? "" : "vacio"}" data-fin-dia="guardar"><div class="sec-head"><h2>Guardados para luego</h2>${gu.length ? `<span class="muted small">${gu.length}</span>` : ""}</div>
+    ${gu.length ? `<p class="muted small" style="margin:-4px 0 0">Aquí no molestan. Cuando quieras, arrástralos al día que te venga bien, o pulsa «Recolocar» y la app los pone donde haya más hueco.</p>
+      <div class="fin-chips">${gu.map(x => finChip(x)).join("")}</div>
+      <div class="actions"><button class="btn" data-a="finRepartirGuardados">Recolocar</button></div>`
+    : `<p class="muted small" style="margin:-4px 0 0">${FIN_RATON ? "Arrastra" : "Mantén pulsado un tema de cualquier día y arrástralo"} aquí si no lo quieres ver ahora. Se queda guardado hasta que lo pongas en otro día.</p>`}</section>`;
   h += finLeyenda();
   // Semanas como en la agenda: 12–18 dic, 19–25 dic…
   const semanas = []; for (let d = FIN_INICIO; d <= FIN_FIN; d = isoAdd(d, 7)) semanas.push(d);
@@ -1594,19 +1613,20 @@ function vistaFinales(){
 // Hoja de un bloque: hecho, Pomodoro y mover de día.
 function finVer(id, deHoy){
   const x = finPor(id); if (!x) return;
-  const S = finS(x.s), d = finDia(id), ok = finHecha(id), base = finBaseDia(id);
+  const S = finS(x.s), d = finDia(id), ok = finHecha(id), base = finBaseDia(id), gu = finGuardado(id);
   const opciones = []; for (let k = hoy() < FIN_INICIO ? FIN_INICIO : hoy(); k < S.examen && opciones.length < 28; k = isoAdd(k, 1)) opciones.push(k);
   const reps = x.tipo === "e" ? finRapidos().filter(r => r.estudio === id) : [];
   abrir(`<div class="detail-head"><span style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-3)"><span style="width:9px;height:9px;border-radius:50%;background:${finColor(S)};display:inline-block"></span>${esc(S.nombre)} · examen ${esc(fmtFecha(S.examen))}</span>
-    <h2>${esc(finEtiqueta(x))}</h2><span class="when ${ok?"ok":d<hoy()?"late":"soon"}" style="text-align:left">${esc(FIN_TIPOS[x.tipo])} · ${esc(finNombreDia(d))} · ${finMin(x.min)}${ok?" · Hecho ✓":""}</span></div>
+    <h2>${esc(finEtiqueta(x))}</h2><span class="when ${ok?"ok":gu?"soon":d<hoy()?"late":"soon"}" style="text-align:left">${esc(FIN_TIPOS[x.tipo])} · ${gu ? "Guardado para luego" : esc(finNombreDia(d))} · ${finMin(x.min)}${ok?" · Hecho ✓":""}</span></div>
     ${S.nota && (x.tipo === "q" || x.tipo === "t") ? `<div class="pace">${esc(S.nota)}</div>` : ""}
     ${reps.length ? `<p class="muted small" style="margin:0">Repasos: ${reps.map(r => `${FIN_REPASOS.find(f=>f[0]===r.k)[2]} → ${esc(finNombreDia(r.base))}`).join(" · ")}. Si lo mueves, los repasos se mueven con él.</p>` : ""}
     <div class="actions"><button class="btn primary" data-a="finHecho" data-id="${id}" data-cerrar="1"${deHoy && !ok ? ' data-hoy="1"' : ""}>${ok ? "Desmarcar" : "Hecho"}</button>
       ${ok ? "" : `<button class="btn" data-a="finEmpezar" data-id="${id}">Empezar con Pomodoro</button>`}
-      ${!ok && d > hoy() && finPermitido(x, hoy()) ? `<button class="btn" data-a="finMover" data-id="${id}" data-d="${hoy()}">Adelantar a hoy</button>` : ""}</div>
-    ${ok || x.tipo === "q" ? "" : `<div><div class="sec-head"><h2 style="font-size:16px">Pasar a otro día</h2>${d !== base ? `<button class="btn ghost" data-a="finMover" data-id="${id}" data-d="${base}" style="padding:0">Volver a su día (${esc(finFechaCorta(base))})</button>` : ""}</div>
+      ${!ok && (d > hoy() || gu) && finPermitido(x, hoy()) ? `<button class="btn" data-a="finMover" data-id="${id}" data-d="${hoy()}">${gu ? "Ponerlo hoy" : "Adelantar a hoy"}</button>` : ""}
+      ${!ok && !gu && x.tipo !== "q" ? `<button class="btn ghost" data-a="finGuardar" data-id="${id}">Guardar para luego</button>` : ""}</div>
+    ${ok || x.tipo === "q" ? "" : `<div><div class="sec-head"><h2 style="font-size:16px">${gu ? "Ponerlo en un día" : "Pasar a otro día"}</h2>${d !== base || gu ? `<button class="btn ghost" data-a="finMover" data-id="${id}" data-d="${base}" style="padding:0">Volver a su día (${esc(finFechaCorta(base))})</button>` : ""}</div>
       <div class="fin-dias">${opciones.map(k => { const c = finCarga(k), cap = finCapacidad(k), vale = finPermitido(x, k), v = finVispera(k);
-        return `<button class="fin-dbtn ${k===d?"on":""}" data-a="finMover" data-id="${id}" data-d="${k}" ${k===d||!vale?"disabled":""}><b>${esc(finNombreDia(k))}</b><span>${k===hoy()||k===isoAdd(hoy(),1) ? esc(finFechaCorta(k)) : ""}</span><small>${!vale && v ? `solo ${esc(v.corto)}` : FIN_LIBRES.has(k) ? (c ? `${finMin(c)} · libre` : "libre") : c ? finMin(c) : "nada"}</small><i style="width:${cap ? Math.min(100, Math.round(c/cap*100)) : 0}%"></i></button>`; }).join("")}</div>
+        return `<button class="fin-dbtn ${k===d&&!gu?"on":""}" data-a="finMover" data-id="${id}" data-d="${k}" ${(k===d&&!gu)||!vale?"disabled":""}><b>${esc(finNombreDia(k))}</b><span>${k===hoy()||k===isoAdd(hoy(),1) ? esc(finFechaCorta(k)) : ""}</span><small>${!vale && v ? `solo ${esc(v.corto)}` : FIN_LIBRES.has(k) ? (c ? `${finMin(c)} · libre` : "libre") : c ? finMin(c) : "nada"}</small><i style="width:${cap ? Math.min(100, Math.round(c/cap*100)) : 0}%"></i></button>`; }).join("")}</div>
       <p class="muted small" style="margin:6px 0 0">Solo hasta el día antes del examen, y sin usar la víspera de otra asignatura.</p></div>`}
     <div class="actions"><button class="btn" data-a="cerrarFin">Cerrar</button></div>`);
 }
@@ -1624,11 +1644,13 @@ document.addEventListener("dragend", e => { document.querySelectorAll(".arr,.sol
 document.addEventListener("dragover", e => { const d = e.target.closest && e.target.closest("[data-fin-dia]"); if (!d || d.classList.contains("pasado")) return; e.preventDefault(); document.querySelectorAll(".soltar").forEach(n => n !== d && n.classList.remove("soltar")); d.classList.add("soltar"); });
 function finSoltar(id, dia){
   const x = finPor(id); if (!x || !dia) { render(); return; }
-  if (dia === finDia(id) || dia < hoy()) { render(); return; }
+  if (dia === "guardar") { if (finGuardado(id)) render(); else finGuardar(id); return; }
+  const guardado = finGuardado(id);
+  if ((dia === finDia(id) && !guardado) || dia < hoy()) { render(); return; }
   if (dia >= finS(x.s).examen) { toast("Ese día ya es tarde", `Tiene que ser antes del examen de ${finS(x.s).corto}.`); render(); return; }
   if (!finPermitido(x, dia)) { toast("Ese día está reservado", `Es la víspera del examen de ${finVispera(dia).corto}: solo para repasarla.`); render(); return; }
   const antes = dia < finDia(id);
-  finMover(id, dia); toast(antes ? "Adelantada" : "Movida", `${x.t} · ${finNombreDia(dia)}`);
+  finMover(id, dia); toast(guardado ? "Colocada" : antes ? "Adelantada" : "Movida", `${x.t} · ${finNombreDia(dia)}`);
 }
 document.addEventListener("drop", e => {
   const d = e.target.closest && e.target.closest("[data-fin-dia]"); if (!d) return; e.preventDefault();
@@ -2850,6 +2872,8 @@ document.addEventListener("click", ev => {
     case "cerrarFin": cerrar(); break;
     case "finMover": { const x = finPor(id); finMover(id, el.dataset.d); cerrar(); if (x) toast("Movida", `${x.t} · ${finNombreDia(el.dataset.d)}`); break; }
     case "finEmpezar": finEmpezar(id); break;
+    case "finGuardar": cerrar(); finGuardar(id); break;
+    case "finRepartirGuardados": { const n = finRepartirLista(finGuardados(), hoy() < FIN_INICIO ? FIN_INICIO : hoy()); commit(); toast(n ? "Colocados" : "No hay hueco", n ? `${n === 1 ? "1 tema puesto" : `${n} temas puestos`} en los días con más hueco antes de su examen.` : "No queda ningún día libre antes de su examen."); break; }
     case "finFiltro": render(); break;
     case "finPasados": ui.finPasados = !ui.finPasados; render(); break;
     case "finTodo": render(); break;

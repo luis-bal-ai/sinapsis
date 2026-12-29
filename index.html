@@ -708,7 +708,7 @@ nav.tabs button.on{color:var(--accent);background:var(--accent-soft)}
 /* ============ Personaliza aquí ============ */
 const NOMBRE = "Claudia";
 const WEB = true; // true en la versión publicada fuera de Claude (activa la copia de seguridad)
-const APP_VERSION = "2026-12-29.1"; // cambiar junto con version.json en cada publicación
+const APP_VERSION = "2026-12-29.2"; // cambiar junto con version.json en cada publicación
 // Cuenta y sincronización (Supabase). Pega aquí los datos de tu proyecto:
 // Supabase → Project Settings → API → "Project URL" y la clave "anon public" / "publishable".
 // Si se dejan vacíos, la app funciona como antes: todo se guarda solo en el dispositivo.
@@ -1323,10 +1323,10 @@ const AGENDA = [
   ["2026-12-16", [["anat","T8",90,[7]], ["hist","T3–4",200,[2,3],"e",[["T3",100,2],["T4",100,3]]]]],
   ["2026-12-19", [["anat","T9",120,[8]], ["soci","T6 + artículo",70,[5]]]],
   ["2026-12-20", [["anat","T10–11",80,[9,10],"e",[["T10",40,9],["T11",40,10]]], ["desa","T5–6",120,[4,5],"e",[["T5",60,4],["T6",60,5]]]]],
-  // Anatomía T12 no entra en el examen y en Historia las fechas no cuentan (lo dijo Claudia): no salen en la agenda.
+  // Anatomía T12 no entra en el examen, en Historia las fechas no cuentan, y quitó «Lóbulos, cortezas y áreas»
+// y «Localización en esquemas mudos» de Anatomía (lo dijo Claudia): no salen en la agenda.
   ["2026-12-21", [["hist","T5–6",200,[4,5],"e",[["T5",100,4],["T6",100,5]]]]],
-  ["2026-12-22", [["anat","Lóbulos, cortezas y áreas",25,null,"x"]]],
-  ["2026-12-26", [["hist","T7–8",200,[6,7],"e",[["T7",100,6],["T8",100,7]]], ["soci","T4 + artículo",90,[3]], ["anat","Localización en esquemas mudos",20,null,"x"]]],
+  ["2026-12-26", [["hist","T7–8",200,[6,7],"e",[["T7",100,6],["T8",100,7]]], ["soci","T4 + artículo",90,[3]]]],
   ["2026-12-27", [["hist","T9–10",200,[8,9],"e",[["T9",100,8],["T10",100,9]]], ["desa","T7–8",120,[6,7],"e",[["T7",60,6],["T8",60,7]]]]],
   ["2026-12-28", [["hist","T11–12",200,[10,11],"e",[["T11",100,10],["T12",100,11]]]]],
   ["2026-12-29", [["desa","T9–11",180,[8,9,10],"e",[["T9",60,8],["T10",60,9],["T11",60,10]]], ["anat","Preguntas mezcladas y errores",30,null,"x"]]],
